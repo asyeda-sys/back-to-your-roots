@@ -55,7 +55,7 @@ a:hover { color: var(--ink); }
 .site-nav a:hover { background: var(--sand); color: var(--ink); }
 .site-nav a[aria-current="page"] { background: var(--clay-soft); color: var(--clay); }
 
-@media (max-width: 900px) {
+@media (max-width: 1080px) {
   .nav-toggle { display: inline-block; }
   .site-nav { display: none; position: absolute; left: 0; right: 0; top: 100%; background: var(--paper); border-bottom: 1px solid var(--line); }
   .site-nav.open { display: block; }
