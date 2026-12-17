@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How we use AI · Back to Your Roots</title>
-<meta name="description" content="The three narrow ways Back to Your Roots uses AI — cohort matching, English practice and a facilitator co-pilot — with humans in charge.">
-<link rel="stylesheet" href="styles.css">
+<title>Our use of AI · Back to Your Roots</title>
+<meta name="description" content="The three narrow ways Back to Your Roots uses AI, with people in charge.">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
-<body>
+<body class="theme-mon">
 <a class="skip" href="#main">Skip to content</a>
 <div class="site-header">
   <div class="wrap">
@@ -15,84 +16,67 @@
     <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
     <nav class="site-nav" id="site-nav" aria-label="Main"><ul>
 <li><a href="index.html">Home</a></li>
-<li><a href="why.html">Why it matters</a></li>
-<li><a href="monday.html">Mondays</a></li>
-<li><a href="wednesday.html">Wednesdays</a></li>
-<li><a href="friday.html">Fridays</a></li>
-<li><a href="people.html">People & places</a></li>
+<li><a href="why.html"><span class="dot" style="--c:var(--plum)"></span>Why it matters</a></li>
+<li><a href="monday.html"><span class="dot" style="--c:var(--mon)"></span>Mondays</a></li>
+<li><a href="wednesday.html"><span class="dot" style="--c:var(--wed)"></span>Wednesdays</a></li>
+<li><a href="friday.html"><span class="dot" style="--c:var(--fri)"></span>Fridays</a></li>
+<li><a href="people.html"><span class="dot" style="--c:var(--bud)"></span>People & places</a></li>
 <li><a href="ai.html" aria-current="page">Our use of AI</a></li>
     </ul></nav>
   </div>
 </div>
 <main id="main">
 <header class="hero"><div class="wrap">
-  <span class="eyebrow">Technology with guardrails</span>
-  <h1>How we use AI</h1>
-  <p class="lede">AI does three narrow jobs in this program. People make the decisions, and relationships stay between people.</p>
+  <span class="kicker"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 5.5L19.5 10.5 14 12.5 12 18l-2-5.5L4.5 10.5 10 8.5z"/><path d="M19 3v4M17 5h4"/></svg> Technology with guardrails</span>
+  <h1>Our use of AI</h1>
+  <p class="lede">Three narrow jobs. People make the decisions.</p>
+  <div class="nutshell reveal"><div class="label"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg> In a nutshell</div><ul><li><span class="ic"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg></span><span><b>Match</b>Sorts sign-ups into groups</span></li><li><span class="ic"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span><b>Practise</b>Low-pressure speaking partner</span></li><li><span class="ic"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 5.5L19.5 10.5 14 12.5 12 18l-2-5.5L4.5 10.5 10 8.5z"/><path d="M19 3v4M17 5h4"/></svg></span><span><b>Plan</b>Pushes back on facilitators’ ideas</span></li></ul></div>
 </div></header>
 
-<section id="matching"><div class="wrap grid grid-2">
-  <div class="prose">
-    <span class="tag">Tool 1</span>
-    <h2>Cohort-matching tool</h2>
-    <p>The program only works if same-culture cohorts can be put together. This tool groups interested people by <strong>language, dialect, suburb, transport access and interests</strong>, making a slow manual process much faster.</p>
-  </div>
-  <div class="card">
-    <h3>Guardrails</h3>
-    <ul>
-      <li>A person checks every suggested match before anyone is placed.</li>
-      <li>Participants can always ask to move cohorts.</li>
-    </ul>
-    <p class="small muted">Used for: <a href="people.html#cohorts">forming cohorts</a></p>
-  </div>
+<section><div class="wrap grid g3">
+  <div class="card reveal" id="matching" style="border-top:5px solid var(--bud)">
+  <span class="icon-bub" style="--c:var(--bud);--cs:var(--bud-soft)"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg></span>
+  <span class="pill" style="--c:var(--bud);--cs:var(--bud-soft)">Tool 1</span>
+  <h2 style="font-size:1.6rem;margin-top:8px">Cohort matcher</h2>
+  <p class="muted">Groups people by language, dialect, suburb, transport and interests.</p>
+  <div class="dd"><div class="yes"><b>✓ Does</b>Speed up a slow manual job</div><div class="no"><b>✕ Doesn’t</b>Place anyone without a human check</div></div>
+  <p class="small" style="margin-top:12px">Used in: <a href="people.html#cohorts">Cohorts</a></p>
+</div>
+  <div class="card reveal" id="practice" style="border-top:5px solid var(--mon)">
+  <span class="icon-bub" style="--c:var(--mon);--cs:var(--mon-soft)"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
+  <span class="pill" style="--c:var(--mon);--cs:var(--mon-soft)">Tool 2</span>
+  <h2 style="font-size:1.6rem;margin-top:8px">English practice partner</h2>
+  <p class="muted">A voice tutor that rehearses real scenarios and can switch languages.</p>
+  <div class="dd"><div class="yes"><b>✓ Does</b>Lower speaking anxiety</div><div class="no"><b>✕ Doesn’t</b>Replace people or become a friend</div></div>
+  <p class="small" style="margin-top:12px">Used in: <a href="monday.html">Mondays</a></p>
+</div>
+  <div class="card reveal" id="copilot" style="border-top:5px solid var(--fri)">
+  <span class="icon-bub" style="--c:var(--fri);--cs:var(--fri-soft)"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 5.5L19.5 10.5 14 12.5 12 18l-2-5.5L4.5 10.5 10 8.5z"/><path d="M19 3v4M17 5h4"/></svg></span>
+  <span class="pill" style="--c:var(--fri);--cs:var(--fri-soft)">Tool 3</span>
+  <h2 style="font-size:1.6rem;margin-top:8px">Facilitator co-pilot</h2>
+  <p class="muted">Helps draft plans and handouts, adding “productive friction”.</p>
+  <div class="dd"><div class="yes"><b>✓ Does</b>Sharpen human ideas</div><div class="no"><b>✕ Doesn’t</b>Come up with the plan itself</div></div>
+  <p class="small" style="margin-top:12px">Used in: <a href="friday.html">Fridays</a></p>
+</div>
 </div></section>
 
-<section id="practice" class="band"><div class="wrap grid grid-2">
-  <div class="prose">
-    <span class="tag">Tool 2</span>
-    <h2>English practice partner</h2>
-    <p>A voice-first conversation tool, a bit like a patient spoken-English tutor. It rehearses real situations and can switch to the participant’s native language when needed. English learners report that AI chatbots can <strong>lower speaking anxiety</strong> by offering low-pressure practice, and that is the goal here.</p>
-  </div>
-  <div class="card">
-    <h3>Guardrails</h3>
-    <ul>
-      <li>It’s for practising dialogue, not forming a relationship with the AI.</li>
-      <li>It’s used during the session alongside people, not as a replacement for them.</li>
-    </ul>
-    <p class="small muted">Used in: <a href="monday.html">Monday English Circle</a></p>
-  </div>
+<section><div class="wrap">
+  <div class="callout reveal" style="background:var(--ink)"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-9.3-9.2A4.8 4.8 0 0 1 12 6.5a4.8 4.8 0 0 1 9.3 4.3C19.5 15.4 12 20 12 20z"/></svg><div><h3>The principle</h3><p>AI handles the tedious parts so people have more time for each other.</p></div></div>
 </div></section>
 
-<section id="copilot"><div class="wrap grid grid-2">
-  <div class="prose">
-    <span class="tag">Tool 3</span>
-    <h2>Co-pilot facilitator</h2>
-    <p>This tool helps peer facilitators draft session plans, handouts and other materials. It’s a <strong>thinking partner</strong>, not a worker: the facilitator comes up with ideas first, then asks the AI to build in “productive friction”, so it works as <em>“a quality amplifier rather than a decision-maker.”</em></p>
-  </div>
-  <div class="card">
-    <h3>Guardrails</h3>
-    <ul>
-      <li>The facilitator’s own draft always comes first.</li>
-      <li>Every handout is checked by the facilitator for accuracy and cultural fit.</li>
-    </ul>
-    <p class="small muted">See it in action: <a href="friday.html">the Friday lesson-plan workflow</a></p>
-  </div>
-</div></section>
-
-<section class="band-dark"><div class="wrap prose">
-  <h2>The principle</h2>
-  <p class="toc-callout">AI handles the tedious parts so that people have more time for each other.</p>
-</div></section>
-
-<nav class="pager wrap" aria-label="Page navigation"><a href="people.html">← People & places</a><span></span></nav>
+<div class="wrap"><nav class="pager" aria-label="Page navigation"><a href="people.html">← People & places</a><span></span></nav></div>
 </main>
 <footer class="site-footer"><div class="wrap">
-  <strong>Back to Your Roots</strong> — a proposed peer-led program to reduce social isolation and loneliness among older immigrant adults in Australia.
+  <strong>Back to Your Roots</strong> · a peer-led program to reduce loneliness among older immigrant adults in Australia.
   <ul><li><a href="index.html">Home</a></li><li><a href="why.html">Why it matters</a></li><li><a href="monday.html">Mondays</a></li><li><a href="wednesday.html">Wednesdays</a></li><li><a href="friday.html">Fridays</a></li><li><a href="people.html">People & places</a></li><li><a href="ai.html">Our use of AI</a></li></ul>
 </div></footer>
 <script>
   const b = document.querySelector('.nav-toggle'), n = document.getElementById('site-nav');
   b.addEventListener('click', () => { const o = n.classList.toggle('open'); b.setAttribute('aria-expanded', o); });
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 }) : null;
+  document.querySelectorAll('.reveal').forEach(el => io ? io.observe(el) : el.classList.add('in'));
+  const days = document.querySelectorAll('.cal .day');
+  if (days.length) days[(new Date().getDay() + 6) % 7].classList.add('today');
 </script>
 </body>
 </html>

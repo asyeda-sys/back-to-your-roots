@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>People & places · Back to Your Roots</title>
 <meta name="description" content="The cohorts, bilingual peer facilitators, senior buddies and community spaces behind Back to Your Roots.">
-<link rel="stylesheet" href="styles.css">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
-<body>
+<body class="theme-bud">
 <a class="skip" href="#main">Skip to content</a>
 <div class="site-header">
   <div class="wrap">
@@ -15,84 +16,81 @@
     <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
     <nav class="site-nav" id="site-nav" aria-label="Main"><ul>
 <li><a href="index.html">Home</a></li>
-<li><a href="why.html">Why it matters</a></li>
-<li><a href="monday.html">Mondays</a></li>
-<li><a href="wednesday.html">Wednesdays</a></li>
-<li><a href="friday.html">Fridays</a></li>
-<li><a href="people.html" aria-current="page">People & places</a></li>
+<li><a href="why.html"><span class="dot" style="--c:var(--plum)"></span>Why it matters</a></li>
+<li><a href="monday.html"><span class="dot" style="--c:var(--mon)"></span>Mondays</a></li>
+<li><a href="wednesday.html"><span class="dot" style="--c:var(--wed)"></span>Wednesdays</a></li>
+<li><a href="friday.html"><span class="dot" style="--c:var(--fri)"></span>Fridays</a></li>
+<li><a href="people.html" aria-current="page"><span class="dot" style="--c:var(--bud)"></span>People & places</a></li>
 <li><a href="ai.html">Our use of AI</a></li>
     </ul></nav>
   </div>
 </div>
 <main id="main">
 <header class="hero"><div class="wrap">
-  <span class="eyebrow">Who and where</span>
+  <span class="kicker">Who and where</span>
   <h1>People & places</h1>
-  <p class="lede">The program is built on people who share a language and culture, meeting in spaces that feel like home.</p>
+  <p class="lede">Real relationships, in a space that feels like home.</p>
+  <div class="nutshell reveal"><div class="label"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg> In a nutshell</div><ul><li><span class="ic"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16.5 14.2c2.6.4 4.5 2.7 4.5 5.8"/></svg></span><span><b>Cohorts</b>12–20 people, same language &amp; culture</span></li><li><span class="ic"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg></span><span><b>Facilitators</b>Bilingual peers who lead each group</span></li><li><span class="ic"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h3.5l2 5-2.5 1.5a11 11 0 0 0 6.5 6.5L16 13.5l5 2V19a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg></span><span><b>Buddies</b>Volunteers who call between sessions</span></li></ul></div>
 </div></header>
 
-<section id="cohorts"><div class="wrap grid grid-2">
-  <div class="prose">
-    <h2>Cohorts</h2>
-    <p>Each cohort brings together <strong>12–20 older adults from the same cultural and language background</strong>, so no one has to struggle to be understood. Matching also considers dialect, suburb, transport access and interests, so people can actually get to sessions and have things in common.</p>
-    <p>An <a href="ai.html#matching">AI matching tool</a> helps sort sign-ups into cohorts, and a person reviews every match before anyone is placed.</p>
-  </div>
-  <div class="facts">
-    <div class="fact"><strong>12–20</strong>members per cohort</div>
-    <div class="fact"><strong>Same</strong>language and culture</div>
-    <div class="fact"><strong>Mon · Wed · Fri</strong>meeting days</div>
+<section id="cohorts"><div class="wrap grid g2" style="align-items:center">
+  <div class="reveal"><span class="kicker"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16.5 14.2c2.6.4 4.5 2.7 4.5 5.8"/></svg> Cohorts</span><h2>Grouped by what you share</h2>
+    <p class="sub" style="margin-bottom:14px">Nobody has to struggle to be understood.</p>
+    <div class="pills"><span class="pill">🗣️ Language</span><span class="pill">💬 Dialect</span><span class="pill">📍 Suburb</span><span class="pill">🚌 Transport</span><span class="pill">🎨 Interests</span></div>
+    <p class="small muted" style="margin-top:14px">An <a href="ai.html#matching">AI tool</a> suggests groups; a person checks every match.</p></div>
+  <div class="facts reveal">
+    <div class="fact"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16.5 14.2c2.6.4 4.5 2.7 4.5 5.8"/></svg><strong>12–20</strong><span>per group</span></div>
+    <div class="fact"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><strong>3×</strong><span>a week</span></div>
   </div>
 </div></section>
 
-<section id="facilitators" class="band"><div class="wrap grid grid-2">
-  <div class="prose">
-    <h2>Bilingual peer facilitators</h2>
-    <p>Every cohort is led by a trained <strong>peer facilitator</strong> who speaks both English and the group’s language and shares its culture. As a peer rather than a teacher, they lower the stakes. They know what home feels like, and they know what it’s like to arrive somewhere new.</p>
+<section id="facilitators" class="band"><div class="wrap grid g2" style="align-items:center">
+  <div class="reveal"><span class="kicker" style="color:var(--fri);background:var(--fri-soft)"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg> Facilitators</span><h2>Bilingual peer leaders</h2>
+    <p class="sub">A peer, not a teacher. They know home, and they know arriving somewhere new.</p></div>
+  <ul class="origin-points reveal">
+    <li><span class="icon-bub" style="--c:var(--mon);--cs:var(--mon-soft)"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><div><b>Lead all 3 sessions</b><p>Mon, Wed and Fri</p></div></li>
+    <li><span class="icon-bub" style="--c:var(--fri);--cs:var(--fri-soft)"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 5.5L19.5 10.5 14 12.5 12 18l-2-5.5L4.5 10.5 10 8.5z"/><path d="M19 3v4M17 5h4"/></svg></span><div><b>Plan Fridays</b><p>Using the <a href="friday.html">planning workflow</a></p></div></li>
+    <li><span class="icon-bub" style="--c:var(--bud);--cs:var(--bud-soft)"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h3.5l2 5-2.5 1.5a11 11 0 0 0 6.5 6.5L16 13.5l5 2V19a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg></span><div><b>Notice who’s missing</b><p>And tell their buddy</p></div></li>
+  </ul>
+</div></section>
+
+<section id="buddies"><div class="wrap">
+  <span class="kicker"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h3.5l2 5-2.5 1.5a11 11 0 0 0 6.5 6.5L16 13.5l5 2V19a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg> Senior buddies</span><h2>A familiar voice between sessions</h2>
+  <p class="sub">Every participant gets a volunteer buddy who calls between sessions (in our sample week: Tuesday, Thursday and Sunday).</p>
+  <h3 style="margin-bottom:12px">A 15-minute buddy call</h3>
+  <div class="flow reveal">
+    <div><b>Check in</b><span>“How are you?”</span></div>
+    <div><b>Follow up</b><span>“Did the booking work?”</span></div>
+    <div><b>Practise</b><span>This week’s phrase</span></div>
+    <div><b>Look ahead</b><span>“Coming Friday?”</span></div>
+    <div><b>Flag worries</b><span>Tell the facilitator</span></div>
   </div>
-  <div class="card">
-    <h3>What a facilitator does</h3>
-    <ul>
-      <li>Leads the three weekly sessions</li>
-      <li>Plans Friday activities using the <a href="friday.html">lesson-plan workflow</a></li>
-      <li>Notices who is quiet or missing, and lets their buddy know</li>
-      <li>Hands leadership to participants whenever they’re ready</li>
-    </ul>
+  <p class="small muted" style="margin-top:14px">See where calls fall in <a href="index.html#week">the weekly calendar</a>.</p>
+</div></section>
+
+<section id="spaces" class="band"><div class="wrap">
+  <span class="kicker" style="color:var(--plum);background:var(--plum-soft)"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg> Spaces</span><h2>A glimpse of home</h2>
+  <p class="sub">Local community centres, set up to feel familiar so people relax and open up.</p>
+  <div class="grid g3">
+    <div class="tile reveal" style="--c:var(--plum)"><span class="em">🖼️</span><h3>Nostalgic décor</h3><p>Photos, textiles, objects from home</p></div>
+    <div class="tile reveal" style="--c:var(--plum)"><span class="em">🎶</span><h3>Familiar music</h3><p>Playing as people arrive</p></div>
+    <div class="tile reveal" style="--c:var(--plum)"><span class="em">🫖</span><h3>Traditional food</h3><p>Tea and snacks that taste like home</p></div>
   </div>
 </div></section>
 
-<section id="buddies"><div class="wrap grid grid-2">
-  <div class="prose">
-    <h2>Senior buddies</h2>
-    <p>Every participant is paired with a volunteer <strong>senior buddy</strong> who calls regularly between sessions. Isolation doesn’t pause between Monday and Wednesday, and a familiar voice on the phone keeps people from slipping back into it.</p>
-    <p>Buddies also link the week together: practising Monday’s English phrase, checking whether Wednesday’s digital task worked at home, and reminding people about Friday.</p>
-  </div>
-  <div class="card leaf">
-    <h3>A sample buddy call (10–15 minutes)</h3>
-    <ol>
-      <li><strong>Check in:</strong> “How are you feeling this week?”</li>
-      <li><strong>Follow up:</strong> “Did you try booking the appointment?”</li>
-      <li><strong>Practise:</strong> try this week’s English phrase together</li>
-      <li><strong>Look ahead:</strong> “Are you coming Friday? What should we bring?”</li>
-      <li><strong>Flag concerns:</strong> let the facilitator know about any worries</li>
-    </ol>
-  </div>
-</div></section>
-
-<section id="spaces" class="band-dark"><div class="wrap prose">
-  <h2>Spaces that feel like home</h2>
-  <p>Sessions take place in local community centres, set up to resemble <strong>a glimpse of home</strong>: nostalgic decorations, familiar music and traditional food. A familiar setting puts people at ease and makes them more willing to open up, which is often the hardest step.</p>
-  <p class="muted">See how the spaces come to life on <a href="friday.html">Back to Your Roots Fridays</a>.</p>
-</div></section>
-
-<nav class="pager wrap" aria-label="Page navigation"><a href="friday.html">← Fridays</a><a href="ai.html">Our use of AI →</a></nav>
+<div class="wrap"><nav class="pager" aria-label="Page navigation"><a href="friday.html">← Fridays</a><a href="ai.html">Our use of AI →</a></nav></div>
 </main>
 <footer class="site-footer"><div class="wrap">
-  <strong>Back to Your Roots</strong> — a proposed peer-led program to reduce social isolation and loneliness among older immigrant adults in Australia.
+  <strong>Back to Your Roots</strong> · a peer-led program to reduce loneliness among older immigrant adults in Australia.
   <ul><li><a href="index.html">Home</a></li><li><a href="why.html">Why it matters</a></li><li><a href="monday.html">Mondays</a></li><li><a href="wednesday.html">Wednesdays</a></li><li><a href="friday.html">Fridays</a></li><li><a href="people.html">People & places</a></li><li><a href="ai.html">Our use of AI</a></li></ul>
 </div></footer>
 <script>
   const b = document.querySelector('.nav-toggle'), n = document.getElementById('site-nav');
   b.addEventListener('click', () => { const o = n.classList.toggle('open'); b.setAttribute('aria-expanded', o); });
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 }) : null;
+  document.querySelectorAll('.reveal').forEach(el => io ? io.observe(el) : el.classList.add('in'));
+  const days = document.querySelectorAll('.cal .day');
+  if (days.length) days[(new Date().getDay() + 6) % 7].classList.add('today');
 </script>
 </body>
 </html>
