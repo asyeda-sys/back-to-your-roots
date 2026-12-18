@@ -82,7 +82,7 @@ def page(fname, title, desc, body, theme="", eyebrow=None, lede=None, tldr=None,
 <title>{full_title}</title>
 <meta name="description" content="{desc}">
 <script>document.documentElement.classList.add('js')</script>
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body class="{theme}">
 <a class="skip" href="#main">Skip to content</a>
@@ -197,13 +197,13 @@ def roots_svg():
   <image href="https://flagcdn.com/{code}.svg" x="{ex-R*1.6:.0f}" y="{ey-R}" width="{R*3.2:.0f}" height="{R*2}" preserveAspectRatio="xMidYMid slice" clip-path="url(#f{code})"/>
   <circle class="flag-ring" cx="{ex}" cy="{ey}" r="{R-2}"/><circle class="flag-edge" cx="{ex}" cy="{ey}" r="{R+1}"/></g></g>''')
     soil = '<path class="soil" d="M120 8 Q500 -8 880 8 L880 14 Q500 28 120 14Z"/>'
-    wood, foliage, tdefs = tree_svg()
-    defs += tdefs
+    back_g, front_g, foliage, vdefs = vine_svg()
+    defs += vdefs
     title = ('<text class="t-pre" x="500" y="-222" text-anchor="middle" textLength="455" lengthAdjust="spacingAndGlyphs">Back to Your</text>'
              '<text class="t-word" x="500" y="-14" text-anchor="middle" textLength="470" lengthAdjust="spacingAndGlyphs">Roots</text>')
-    return (f'<svg class="hero-svg roots-svg" viewBox="0 -420 1000 770" role="img" aria-label="Back to Your Roots: the taproot rises as a tree trunk behind the title and its leafy branches wrap around the words; below, roots grow down to the flags of '
-            + ", ".join(f[1] for f in FLAGS) + f'"><defs>{"".join(defs)}</defs>{wood}'
-            + f'<g fill="url(#rootg)" clip-path="url(#grow)">{"".join(segs)}{"".join(fine)}</g>{soil}{title}{foliage}{"".join(flags)}</svg>')
+    return (f'<svg class="hero-svg roots-svg" viewBox="0 -335 1000 685" role="img" aria-label="Back to Your Roots: an ivy vine grows from the soil and winds around the title; below, roots grow down to the flags of '
+            + ", ".join(f[1] for f in FLAGS) + f'"><defs>{"".join(defs)}</defs>'
+            + f'<g fill="url(#rootg)" clip-path="url(#grow)">{"".join(segs)}{"".join(fine)}</g>{soil}{back_g}{title}{front_g}{foliage}{"".join(flags)}</svg>')
 
 
 def path_samples(beziers, n=26):
@@ -257,41 +257,92 @@ def leaves_along(pts, start, step, scale, k0, t0, t1, center=(500, -190), alt_ev
         k += 1; f += step
     return out, k
 
-def tree_svg():
-    # trunk continues the taproot (x=500) straight up behind "Roots", then forks into two limbs
-    trunk_b = [((500, 16), (500, -40), (500, -100), (500, -158))]
-    left_b = [((500, -158), (450, -182), (310, -168), (245, -200)),
-              ((245, -200), (198, -228), (205, -300), (272, -332)),
-              ((272, -332), (340, -362), (430, -362), (484, -352))]
-    right_b = [((1000 - a[0], a[1]), (1000 - b[0], b[1]), (1000 - c[0], c[1]), (1000 - d[0], d[1])) for a, b, c, d in left_b]
-    twigs = [[((238, -206), (215, -212), (192, -222), (172, -238))],
-             [((762, -206), (785, -212), (808, -222), (828, -238))],
-             [((500, -362), (498, -378), (494, -392), (488, -404))]]
-    trunk, _ = multi_ribbon(trunk_b, 34, 26)
-    lft, lp = multi_ribbon(left_b, 20, 5)
-    rgt, rp = multi_ribbon(right_b, 20, 5)
-    tw = [multi_ribbon(t, 6, 1.5) for t in twigs]
-    ctr = (500, -250)
-    la, k = leaves_along(lp, .16, .042, 1.2, 0, 1.9, 3.3, center=ctr, inner_scale=.55)
-    ra, k = leaves_along(rp, .16, .042, 1.2, k, 1.9, 3.3, center=ctr, inner_scale=.55)
-    tips = [leaf_at(172, -238, a, .8, k + j, 2.3) for j, a in enumerate([-150, -200])]
-    tips += [leaf_at(828, -238, a, .8, k + 2 + j, 2.3) for j, a in enumerate([-30, 20])]
-    tips += [leaf_at(488, -404, a, .85, k + 4 + j, 3.0) for j, a in enumerate([-130, -50])]
-    # leafy crown where the two limbs meet
-    crown = [leaf_at(492 + dx, -352 + dy, a, s, k + 6 + j, 3.1 + j * .05)
-             for j, (dx, dy, a, s) in enumerate([(-4, 0, -160, 1.1), (16, 0, -20, 1.1), (4, -4, -95, 1.2), (0, 2, -125, .9), (12, 2, -60, .9), (6, 4, 150, .8), (6, 4, 30, .8)])]
-    berries = "".join(f'<circle class="berry" cx="{x}" cy="{y}" r="5" style="--d:{d}s"/>'
-                      for x, y, d in [(330, -352, 3.0), (670, -352, 3.1), (214, -262, 2.8), (786, -262, 2.9), (500, -370, 3.3)])
-    lim = centerline(left_b) + " " + centerline(right_b) + " " + " ".join(centerline(t) for t in twigs)
-    grow = ('<mask id="treegrow" maskUnits="userSpaceOnUse" x="0" y="-440" width="1000" height="480">'
-            f'<path d="{centerline(trunk_b)}" stroke="#fff" stroke-width="80" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0">'
-            '<animate attributeName="stroke-dashoffset" values="1;1;0" keyTimes="0;.15;1" dur="1.4s" fill="freeze"/></path>'
-            f'<path d="{lim}" stroke="#fff" stroke-width="60" fill="none" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0">'
-            '<animate attributeName="stroke-dashoffset" values="1;1;0" keyTimes="0;.4;1" dur="3.2s" fill="freeze"/></path></mask>')
-    bark = '<linearGradient id="bark" x1="0" y1="20" x2="0" y2="-380" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5c3a22"/><stop offset="1" stop-color="#7d5536"/></linearGradient>'
-    wood = f'<g class="tree" fill="url(#bark)" mask="url(#treegrow)">{trunk}{lft}{rgt}{"".join(t[0] for t in tw)}</g>'
-    foliage = f'<g class="foliage">{"".join(la + ra + tips + crown)}{berries}</g>'
-    return wood, foliage, [bark, grow]
+def catmull(points):
+    """Catmull-Rom through points -> list of cubic beziers."""
+    bz = []
+    P = [points[0]] + points + [points[-1]]
+    for i in range(1, len(P) - 2):
+        p0, p1, p2, p3 = P[i - 1], P[i], P[i + 1], P[i + 2]
+        c1 = (p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6)
+        c2 = (p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)
+        bz.append((p1, c1, c2, p2))
+    return bz
+
+def strip(pts, w_of, i0, i1):
+    L, Rt = [], []
+    for i in range(i0, i1 + 1):
+        x, y, dx, dy = pts[i]
+        m = math.hypot(dx, dy) or 1
+        nx, ny = -dy / m, dx / m
+        w = w_of(i) / 2
+        L.append((x + nx * w, y + ny * w)); Rt.append((x - nx * w, y - ny * w))
+    d = "M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in L + Rt[::-1]) + "Z"
+    return f'<path d="{d}"/>'
+
+IVY = ("M0 -1 C-5 3 -15 3 -18 -6 C-21 -14 -15 -20 -10 -21 C-12 -28 -6 -34 0 -38 "
+       "C6 -34 12 -28 10 -21 C15 -20 21 -14 18 -6 C15 3 5 3 0 -1Z")
+VEINS = "M0 -1 L0 -33 M0 -10 L-12 -9 M0 -10 L12 -9 M0 -19 L-8 -24 M0 -19 L8 -24"
+
+def ivy(x, y, ang, s, k, delay):
+    g = "ivyA" if k % 3 else "ivyB"
+    return (f'<g transform="translate({x:.1f} {y:.1f}) rotate({ang:.0f}) scale({s:.2f})">'
+            f'<g class="leaf" style="--d:{delay:.2f}s;--fd:{2.8 + (k % 5) * .45:.1f}s">'
+            f'<path d="M0 6 L0 -1" stroke="#5f6f3c" stroke-width="1.6"/>'
+            f'<path d="{IVY}" fill="url(#{g})" stroke="#4c6236" stroke-width=".8"/>'
+            f'<path d="{VEINS}" stroke="#e9efd9" stroke-width=".9" fill="none" opacity=".55"/></g></g>')
+
+def tendril(x, y, ang, s, delay, turns=2.2):
+    pts = []
+    n = 40
+    for i in range(n + 1):
+        t = i / n
+        th = t * turns * 2 * math.pi
+        r = 14 * (1 - t) + 2
+        pts.append((t * 18 + r * math.cos(th) - 16, -r * math.sin(th) - t * 6))
+    d = "M0 0 Q-6 -4 " + " ".join(f"L{px:.1f} {py:.1f}" for px, py in pts)
+    return (f'<g transform="translate({x:.1f} {y:.1f}) rotate({ang:.0f}) scale({s:.2f})">'
+            f'<path class="tendril" d="{d}" pathLength="1" style="--d:{delay:.2f}s"/></g>')
+
+def vine_svg():
+    K = [(228, 14), (236, -60), (268, -150), (350, -2), (450, -176), (560, -2), (670, -174), (748, -100),
+         (772, -192), (748, -298), (610, -202), (480, -300), (350, -206), (262, -262), (256, -306)]
+    behind = {2, 4, 8, 10}
+    bz = catmull(K)
+    n = 26
+    pts = path_samples(bz, n)
+    N = len(pts) - 1
+    w_of = lambda i: 7 - 5.2 * (i / N) ** .8
+    back, front = [], []
+    for si in range(len(bz)):
+        i0, i1 = si * n, min(N, (si + 1) * n)
+        (back if si in behind else front).append(strip(pts, w_of, i0, i1))
+    t0, t1 = .5, 3.6
+    when = lambda i: t0 + (t1 - t0) * (i / N)
+    leaves, k = [], 0
+    # (key point, rotation: 0 = pointing up, scale)
+    spots = [(1, -70, .85), (2, -40, .9), (2, -110, .7), (3, -100, .55), (4, -20, .9), (4, 35, .7),
+             (5, 100, .55), (6, -25, .9), (6, 40, .72), (7, 80, .85), (8, 60, .8), (9, 20, .9), (9, -40, .72),
+             (10, 110, .5), (11, -20, .9), (11, 40, .7), (13, -90, .8), (14, -30, .85), (14, -100, .7)]
+    for ki, rot, sc in spots:
+        i = min(N, ki * n)
+        x, y, _, _ = pts[i]
+        leaves.append(ivy(x, y, rot, sc, k, when(i) + .15)); k += 1
+    tend = [tendril(pts[7 * n][0], pts[7 * n][1], 20, .9, when(7 * n)),
+            tendril(pts[2 * n][0], pts[2 * n][1], -170, .8, when(2 * n)),
+            tendril(pts[13 * n][0], pts[13 * n][1], 170, .75, when(13 * n)),
+            tendril(pts[N][0], pts[N][1], -100, .9, t1),
+            tendril(pts[9 * n][0], pts[9 * n][1], -20, .8, when(9 * n))]
+    cl = centerline(bz)
+    defs = ['<linearGradient id="vinec" x1="0" y1="20" x2="0" y2="-300" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5a4a2c"/><stop offset="1" stop-color="#5f7140"/></linearGradient>',
+            '<linearGradient id="ivyA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9ab676"/><stop offset=".55" stop-color="#6f8f4e"/><stop offset="1" stop-color="#4f6d3a"/></linearGradient>',
+            '<linearGradient id="ivyB" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9c088"/><stop offset=".6" stop-color="#7d9a5a"/><stop offset="1" stop-color="#5b7744"/></linearGradient>',
+            '<mask id="vinegrow" maskUnits="userSpaceOnUse" x="0" y="-360" width="1000" height="400">'
+            f'<path d="{cl}" stroke="#fff" stroke-width="40" fill="none" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0">'
+            f'<animate attributeName="stroke-dashoffset" values="1;1;0" keyTimes="0;{t0/t1:.3f};1" dur="{t1}s" fill="freeze"/></path></mask>']
+    back_g = f'<g fill="url(#vinec)" mask="url(#vinegrow)">{"".join(back)}</g>'
+    front_g = f'<g fill="url(#vinec)" mask="url(#vinegrow)">{"".join(front)}</g>'
+    foliage = f'<g class="foliage">{"".join(tend)}{"".join(leaves)}</g>'
+    return back_g, front_g, foliage, defs
 
 
 # ================= HOME =================
