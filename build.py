@@ -85,7 +85,7 @@ def page(fname, title, desc, body, theme="", eyebrow=None, lede=None, tldr=None,
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=26">
+<link rel="stylesheet" href="styles.css?v=27">
 </head>
 <body class="{theme}">
 {GLOBAL_DEFS}
@@ -203,9 +203,9 @@ def roots_svg():
     soil = '<path class="soil" d="M120 8 Q500 -8 880 8 L880 14 Q500 28 120 14Z"/>'
     stem_g, foliage, vdefs = ground_vine_svg()
     defs += vdefs
-    title = ('<text class="t-pre" x="500" y="-178" text-anchor="middle">Back to Your</text>'
+    title = ('<text class="t-pre" x="500" y="-158" text-anchor="middle">Back to Your</text>'
              '<text class="t-word" x="500" y="-22" text-anchor="middle">Roots</text>')
-    return (f'<svg class="hero-svg roots-svg" viewBox="0 -335 1000 685" role="img" aria-label="Back to Your Roots: a ground-level ivy vine runs beneath the title; below, roots grow down to the flags of '
+    return (f'<svg class="hero-svg roots-svg" viewBox="0 -300 1000 650" role="img" aria-label="Back to Your Roots: a ground-level ivy vine runs beneath the title; below, roots grow down to the flags of '
             + ", ".join(f[1] for f in FLAGS) + f'"><defs>{"".join(defs)}</defs>'
             + f'<g fill="url(#rootg)" clip-path="url(#grow)">{"".join(segs)}{"".join(fine)}</g>{stem_g}{foliage}{title}{"".join(flags)}</svg>')
 
