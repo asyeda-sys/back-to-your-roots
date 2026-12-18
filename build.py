@@ -85,10 +85,10 @@ def page(fname, title, desc, body, theme="", eyebrow=None, lede=None, tldr=None,
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=28">
+<link rel="stylesheet" href="styles.css?v=29">
 </head>
 <body class="{theme}">
-{GLOBAL_DEFS}
+{GLOBAL_DEFS}{EDGE_DEFS}
 <a class="skip" href="#main">Skip to content</a>
 <div class="site-header">
   <div class="wrap">
@@ -116,7 +116,7 @@ def page(fname, title, desc, body, theme="", eyebrow=None, lede=None, tldr=None,
   const days = document.querySelectorAll('.cal .day');
   if (days.length) days[(new Date().getDay() + 6) % 7].classList.add('today');
 </script>
-</body>
+{EDGE_JS}</body>
 </html>
 '''
     with open(os.path.join(OUT, fname), "w") as f:
@@ -334,12 +334,43 @@ def corner_vine():
     _CORNER = (f'<svg class="corner-vine" viewBox="0 0 {S} {S}" aria-hidden="true"><g fill="url(#stemc)">{stem}</g>{"".join(leaves)}</svg>')
     return _CORNER
 
+EDGE_DEFS = ('<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'
+             + "".join(f'<g id="ev{k}">{ivy(0, 0, 0, 1, k, 0, cls="leaf-s")}</g>' for k in range(6)) + '</defs></svg>')
+EDGE_JS = """<script>(function(){
+  var NS='http://www.w3.org/2000/svg';
+  function draw(v){
+    var box=v.parentElement, w=box.offsetWidth, h=box.offsetHeight, svg=v.querySelector('svg'), M=24;
+    if(!w||!h) return;
+    svg.setAttribute('viewBox',(-M)+' '+(-M)+' '+(w+2*M)+' '+(h+2*M));
+    var r=Math.min(24, h/4), Lh=Math.min(230, w*.42), Lv=Math.max(0, Math.min(210, h-r-34));
+    function corner(flip){
+      var P=[]; function add(x,y){P.push(flip?[w-x,h-y]:[x,y]);}
+      for(var x=w-Lh;x<=w-r;x+=4) add(x, 1.2*Math.sin(x/19));
+      for(var a=90;a>=0;a-=10){var t=a*Math.PI/180; add(w-r+r*Math.cos(t), r-r*Math.sin(t));}
+      for(var y=r;y<=r+Lv;y+=4) add(w+1.2*Math.sin(y/19), y);
+      var d='M'+P.map(function(p){return p[0].toFixed(1)+' '+p[1].toFixed(1);}).join(' L');
+      var out='<path d="'+d+'" stroke="#5d4a2c" stroke-width="2.8" fill="none" stroke-linecap="round"/>';
+      var k=flip?3:0, n=P.length;
+      for(var i=3;i<n-1;i+=7){
+        var a2=Math.atan2(P[i+1][1]-P[i][1], P[i+1][0]-P[i][0])*180/Math.PI, side=(k%2)?1:-1;
+        var rot=a2+side*42, s=.46+(k%3)*.06;
+        out+='<use href="#ev'+(k%6)+'" transform="translate('+P[i][0].toFixed(1)+' '+P[i][1].toFixed(1)+') rotate('+rot.toFixed(0)+') scale('+s.toFixed(2)+')"/>'; k++;
+      }
+      var e=P[n-1]; out+='<use href="#ev'+(k%6)+'" transform="translate('+e[0].toFixed(1)+' '+e[1].toFixed(1)+') rotate('+(flip?0:180)+') scale(.5)"/>';
+      var s0=P[0]; out+='<use href="#ev'+((k+1)%6)+'" transform="translate('+s0[0].toFixed(1)+' '+s0[1].toFixed(1)+') rotate('+(flip?90:-90)+') scale(.5)"/>';
+      return out;
+    }
+    svg.innerHTML=corner(false)+corner(true);
+  }
+  function all(){document.querySelectorAll('.vines.edge').forEach(draw);}
+  all(); addEventListener('resize',all); addEventListener('load',all); if(document.fonts) document.fonts.ready.then(all);
+})();</script>"""
+
 VINED = ("origin-card", "toc", "nutshell", "callout")
 def add_vines(html):
     import re
     def rep(m):
-        cv_ = corner_vine()
-        return m.group(0) + f'<span class="vines" aria-hidden="true"><span class="cv tr">{cv_}</span><span class="cv bl">{cv_}</span></span>'
+        return m.group(0) + '<span class="vines edge" aria-hidden="true"><svg></svg></span>'
     pat = r'<div class="(?:' + "|".join(re.escape(v) for v in VINED) + r')[^"]*"[^>]*>'
     return re.sub(pat, rep, html)
 

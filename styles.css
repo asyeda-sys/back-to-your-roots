@@ -460,3 +460,7 @@ body { background: linear-gradient(180deg, #f8f0dc 0%, #f3ead3 22%, #ece8d2 48%,
 /* Corner ivy scales to its box so it never runs past the box's edges */
 .vines { container-type: size; }
 .vines .cv { width: min(230px, 62cqh, 40cqw) !important; height: min(230px, 62cqh, 40cqw) !important; }
+
+/* Edge ivy drawn to each box's size */
+.vines.edge { position: absolute; inset: -24px; container-type: normal; pointer-events: none; z-index: 2; }
+.vines.edge svg { width: 100%; height: 100%; overflow: visible; display: block; }
