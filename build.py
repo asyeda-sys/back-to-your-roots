@@ -85,7 +85,7 @@ def page(fname, title, desc, body, theme="", eyebrow=None, lede=None, tldr=None,
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=34">
+<link rel="stylesheet" href="styles.css?v=37">
 </head>
 <body class="{theme}">
 {GLOBAL_DEFS}{EDGE_DEFS}
@@ -754,11 +754,34 @@ RING_JS = """<script>(function(){
   draw(); addEventListener('resize',draw); if(document.fonts) document.fonts.ready.then(draw);
 })();</script>"""
 
-def cycle():
+HUB_JS = """<script>(function(){
+  function draw(h){
+    var svg=h.querySelector('.hub-arrows'), core=h.querySelector('.core');
+    if(getComputedStyle(svg).display==='none') return;
+    var W=h.offsetWidth, H=h.offsetHeight; svg.setAttribute('viewBox','0 0 '+W+' '+H);
+    function box(el){return {x:el.offsetLeft, y:el.offsetTop, w:el.offsetWidth, h:el.offsetHeight};}
+    var c=box(core), cx=c.x+c.w/2, cy=c.y+c.h/2, cr=c.w/2+10, out='';
+    h.querySelectorAll('.cond').forEach(function(n,i){
+      var b=box(n), nx=b.x+b.w/2, ny=b.y+b.h/2, dx=cx-nx, dy=cy-ny, L=Math.hypot(dx,dy), ux=dx/L, uy=dy/L;
+      var t=Math.min(Math.abs((b.w/2+8)/(ux||1e-6)), Math.abs((b.h/2+8)/(uy||1e-6)));
+      var sx=nx+ux*t, sy=ny+uy*t, ex=cx-ux*cr, ey=cy-uy*cr;
+      var mx=(sx+ex)/2 - uy*14*(i%2?1:-1), my=(sy+ey)/2 + ux*14*(i%2?1:-1);
+      out+='<path class="hub-line" d="M'+sx.toFixed(1)+' '+sy.toFixed(1)+' Q'+mx.toFixed(1)+' '+my.toFixed(1)+' '+ex.toFixed(1)+' '+ey.toFixed(1)+'" marker-end="url(#hubhead)"/>';
+    });
+    svg.querySelector('.lines').innerHTML=out;
+  }
+  function all(){document.querySelectorAll('.hub').forEach(draw);}
+  all(); addEventListener('resize',all); addEventListener('load',all); if(document.fonts) document.fonts.ready.then(all);
+})();</script>"""
+
+def hub():
+    """Four barriers, each pointing into the centre: social isolation and loneliness."""
     cards = "".join(f'''<div class="cond c{i+1} reveal"><span class="num">{i+1}</span>{ico(ic, "ico ico-l")}<h3>{h}</h3><p>{t}</p></div>''' for i, (ic, h, t) in enumerate(CONDS))
-    ring = '<div class="ring" aria-hidden="true">' + ivy_ring() + '</div>'
-    center = f'<div class="center">{ico("cycle")}<div class="big">The vicious cycle</div><div class="small muted">each one feeds the next</div></div>'
-    return f'<div class="cycle">{ring}{cards}{center}</div>' + RING_JS
+    arrows = ('<svg class="hub-arrows" aria-hidden="true"><defs><marker id="hubhead" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
+              '<path d="M0 0 L10 5 L0 10 z" fill="#7a4a2c"/></marker></defs><g class="lines"></g></svg>')
+    core = (f'<div class="core reveal"><div class="core-in">{ico("heart", "ico")}<b>Social isolation<br>&amp; loneliness</b>'
+            '<span>where all four lead</span></div></div>')
+    return f'<div class="hub">{arrows}{cards}{core}</div>' + HUB_JS
 
 TOC = f'''<div class="toc reveal">
   <div><div class="lbl">IF WE BUILD…</div><div class="ifs">
@@ -815,7 +838,7 @@ body=f'''
       <figcaption>— An elderly Syrian woman</figcaption>
     </figure>
     <div class="origin-text">
-      <p class="lead">It began in a grocery store in Australia, during Eid.</p>
+      <p class="lead">It began in a grocery store, on Eid.</p>
       <p>I was studying abroad in Australia when I ran into an elderly Syrian couple at the grocery store during Eid. We got talking, and what the woman told me broke my heart: thirteen years in Australia, and still no one to celebrate with. It also opened my eyes to a problem that is often overlooked.</p>
       <p style="margin-top:12px">Their story is common. Growing older <i>and</i> being a minority leaves many migrants isolated, which is linked to stroke, heart disease, cognitive decline and depression.</p>
       <svg class="ornament" viewBox="0 0 220 24" aria-hidden="true"><g fill="none" stroke="var(--bud)" stroke-width="1.5"><path d="M0 12H84M136 12H220"/><rect x="100" y="2" width="20" height="20" transform="rotate(45 110 12)"/><rect x="100" y="2" width="20" height="20"/><circle cx="110" cy="12" r="3" fill="var(--bud)"/><circle cx="92" cy="12" r="2"/><circle cx="128" cy="12" r="2"/></g></svg>
@@ -826,8 +849,8 @@ body=f'''
 
 <section class="band theme-plum"><div class="wrap">
   <div class="center"><span class="kicker">The problem</span><h2>4 things that keep people isolated</h2>
-  <p class="sub">They feed each other, so the cycle rarely breaks without help.</p></div>
-  {cycle()}
+  <p class="sub">Each one pushes people toward the same place.</p></div>
+  {hub()}
   <p class="center" style="margin-top:28px"><a href="why.html">See the full causal map →</a></p>
 </div></section>
 
@@ -877,7 +900,7 @@ theme="theme-plum", eyebrow="The problem",
 lede="Social connection is central to health. For older migrants, four things make it hard to rebuild.",
 tldr=[("users", "Who", "Older migrants face a “double jeopardy”: age and minority status."),
       ("pulse", "Why it matters", "Loneliness is linked to stroke, heart disease, cognitive decline and depression."),
-      ("cycle", "The trap", "Four barriers feed each other in a vicious cycle.")],
+      ("cycle", "The trap", "Four barriers all lead to isolation and loneliness.")],
 body=f'''
 <section><div class="wrap">
   <h2>What isolation costs</h2>
@@ -891,9 +914,9 @@ body=f'''
 
 <section class="band"><div class="wrap">
   <h2>The 4 barriers</h2>
-  <p class="sub">Each one makes the others worse.</p>
-  {cycle()}
-  <p class="sub" style="margin-top:28px">The program can’t erase ageism or migration stress, but it <b>lowers several barriers at once</b> and breaks the cycle before health declines further.</p>
+  <p class="sub">Each one leads to social isolation and loneliness.</p>
+  {hub()}
+  <p class="sub" style="margin-top:28px">The program can’t erase ageism or migration stress, but it <b>lowers several barriers at once</b> and eases isolation before health declines further.</p>
 </div></section>
 
 <section id="theory"><div class="wrap">
