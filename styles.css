@@ -452,3 +452,5 @@ body { background: linear-gradient(180deg, #f8f0dc 0%, #f3ead3 22%, #ece8d2 48%,
 
 /* Title in flowing calligraphy to echo the vines */
 .hero-svg .t-pre, .hero-svg .t-word { font-family: "Great Vibes", "Cormorant Garamond", cursive; font-weight: 400; font-size: 176px; letter-spacing: 0; word-spacing: 0; }
+.hero-svg .t-pre, .hero-svg .t-word { word-spacing: 14px; stroke: var(--fri) !important; stroke-width: 1.6px; paint-order: fill; }
+.roots-svg.hero-svg { max-width: 680px; }
