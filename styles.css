@@ -572,3 +572,16 @@ body { background: linear-gradient(180deg, #f8f0dc 0%, #f3ead3 22%, #ece8d2 48%,
 .cm-node.core { background: #7d5a40; }
 .cm-node.prog { background: #52654a; } .cm-node.prog .ico { color: #dcc07a; }
 .cm-node[data-id="hl"], .cm-node[data-id="co"] { background: #e4d9c1; }
+
+/* Causal map: compact so the whole section fits one screen */
+#theory h2 { margin-bottom: 4px; }
+.cm-legend { margin: 6px 0 0; font-size: .82rem; gap: 6px 14px; }
+.cmap-scroll { padding: 10px 4px 4px; }
+.cmap { gap: 40px 22px; min-width: 900px; grid-template-rows: auto auto minmax(92px, auto) minmax(92px, auto) auto; }
+.cm-node { padding: 10px 13px; border-radius: 16px; }
+.cm-node b { font-size: .92rem; }
+.cm-node span { font-size: .78rem; margin-top: 2px; }
+.cm-node.core { width: 210px; padding: 11px 14px; }
+.cm-node.core b { font-size: 1.22rem; }
+.cm-node.prog .ico { width: 18px; height: 18px; }
+.cm-cyc { font-size: 1rem; } .cm-cyc span { font-size: 1.4rem; }
