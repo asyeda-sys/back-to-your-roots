@@ -85,7 +85,7 @@ def page(fname, title, desc, body, theme="", eyebrow=None, lede=None, tldr=None,
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=19">
+<link rel="stylesheet" href="styles.css?v=20">
 </head>
 <body class="{theme}">
 {GLOBAL_DEFS}
@@ -667,13 +667,31 @@ LANTERN_DEFS = ('<svg width="0" height="0" style="position:absolute" aria-hidden
     '<radialGradient id="lgGlow"><stop offset="0" stop-color="#ffd98a" stop-opacity=".7"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>'
     '</defs></svg>')
 
+def hanging_vine(L, seed):
+    """An ivy strand hanging down from the top edge, with alternating leaves."""
+    pts = []
+    for y in range(0, L + 1, 4):
+        x = 7 * math.sin(y / 34 + seed) + 3 * math.sin(y / 13 + seed * 2)
+        pts.append((x, y))
+    d = "M" + " L".join(f"{x:.1f} {y}" for x, y in pts)
+    d2 = "M" + " L".join(f"{x + 2.5 * math.sin(y / 9 + seed):.1f} {y}" for x, y in pts[: int(len(pts) * .7)])
+    leaves, k = [], int(seed * 3)
+    for i, y in enumerate(range(16, L - 4, 22)):
+        x = 7 * math.sin(y / 34 + seed) + 3 * math.sin(y / 13 + seed * 2)
+        side = 1 if i % 2 else -1
+        s = .55 + .25 * (1 - y / L) + (i % 3) * .05
+        leaves.append(ivy(x, y, 180 + side * 62, s, k, 0, cls="leaf-s")); k += 1
+    leaves.append(ivy(pts[-1][0], L, 180, .5, k, 0, cls="leaf-s"))
+    return (f'<svg viewBox="-34 -4 68 {L + 30}" aria-hidden="true"><path d="{d}" stroke="#5d4a2c" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+            f'<path d="{d2}" stroke="#6f6a3a" stroke-width="1.5" fill="none"/>{"".join(leaves)}</svg>')
+
 def lanterns(home=True):
-    spots = ([(3, 70, 0, "o"), (9, 150, 1, "m"), (15.5, 40, 2, "o"), (84.5, 50, 2, "o"), (91, 135, 0, "m"), (97, 80, 1, "o")] if home
-             else [(4, 30, 1, "m"), (10, 90, 0, "o"), (90, 70, 2, "o"), (96, 20, 0, "m")])
+    spots = ([(2.5, 210, "o"), (7, 330, "m"), (12, 150, "o"), (17, 90, "o"), (83, 110, "o"), (88, 170, "o"), (93, 300, "m"), (97.5, 220, "o")] if home
+             else [(3, 150, "m"), (8, 90, "o"), (92, 120, "o"), (97, 170, "m")])
     out = []
-    for i, (x, cord, v, cls) in enumerate(spots):
-        out.append(f'<div class="ln {cls}" style="left:calc({x}% - 27px);--sd:{3.4 + (i % 3) * .7:.1f}s;--dl:-{i * .6:.1f}s">{lantern_svg(cord, v)}</div>')
-    return '<div class="lanterns">' + LANTERN_DEFS + "".join(out) + '</div>'
+    for i, (x, L, cls) in enumerate(spots):
+        out.append(f'<div class="ln {cls}" style="left:calc({x}% - 34px);width:68px;--sd:{4 + (i % 3) * .8:.1f}s;--dl:-{i * .7:.1f}s">{hanging_vine(L, i * 1.7 + .4)}</div>')
+    return '<div class="lanterns">' + "".join(out) + '</div>'
 
 def ivy_ring():
     """Elliptical ivy ring drawn in the browser so it passes through the centre of each node."""

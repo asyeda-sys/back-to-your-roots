@@ -431,3 +431,10 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 body::before { display: none !important; }
 body { background: linear-gradient(180deg, #f8f0dc 0%, #f3ead3 22%, #ece8d2 48%, #e6e5cd 70%, #ede2c8 100%) fixed; }
 .band { background: linear-gradient(180deg, rgba(220,206,170,.32), rgba(196,184,140,.28)); background-image: linear-gradient(180deg, rgba(220,206,170,.32), rgba(196,184,140,.28)); }
+
+/* ---------- Hanging ivy instead of lanterns; no title outline ---------- */
+.lanterns .ln { animation-name: vsway; }
+@keyframes vsway { from { transform: rotate(-1.6deg); } to { transform: rotate(1.6deg); } }
+@media (max-width: 900px) { .lanterns .ln { width: 52px !important; } }
+@media (max-width: 560px) { .lanterns .ln { width: 40px !important; } }
+.hero-svg .t-word, .hero-svg .t-pre { stroke: none !important; paint-order: normal; }
