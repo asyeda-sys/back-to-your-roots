@@ -82,7 +82,7 @@ def page(fname, title, desc, body, theme="", eyebrow=None, lede=None, tldr=None,
 <title>{full_title}</title>
 <meta name="description" content="{desc}">
 <script>document.documentElement.classList.add('js')</script>
-<link rel="stylesheet" href="styles.css?v=7">
+<link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body class="{theme}">
 <a class="skip" href="#main">Skip to content</a>
@@ -197,13 +197,13 @@ def roots_svg():
   <image href="https://flagcdn.com/{code}.svg" x="{ex-R*1.6:.0f}" y="{ey-R}" width="{R*3.2:.0f}" height="{R*2}" preserveAspectRatio="xMidYMid slice" clip-path="url(#f{code})"/>
   <circle class="flag-ring" cx="{ex}" cy="{ey}" r="{R-2}"/><circle class="flag-edge" cx="{ex}" cy="{ey}" r="{R+1}"/></g></g>''')
     soil = '<path class="soil" d="M120 8 Q500 -8 880 8 L880 14 Q500 28 120 14Z"/>'
-    back_g, front_g, foliage, vdefs = vine_svg()
+    stem_g, foliage, vdefs = ground_vine_svg()
     defs += vdefs
     title = ('<text class="t-pre" x="500" y="-222" text-anchor="middle" textLength="455" lengthAdjust="spacingAndGlyphs">Back to Your</text>'
-             '<text class="t-word" x="500" y="-14" text-anchor="middle" textLength="470" lengthAdjust="spacingAndGlyphs">Roots</text>')
-    return (f'<svg class="hero-svg roots-svg" viewBox="0 -335 1000 685" role="img" aria-label="Back to Your Roots: an ivy vine grows from the soil and winds around the title; below, roots grow down to the flags of '
+             '<text class="t-word" x="500" y="-22" text-anchor="middle" textLength="470" lengthAdjust="spacingAndGlyphs">Roots</text>')
+    return (f'<svg class="hero-svg roots-svg" viewBox="0 -300 1000 650" role="img" aria-label="Back to Your Roots: a ground-level ivy vine runs beneath the title; below, roots grow down to the flags of '
             + ", ".join(f[1] for f in FLAGS) + f'"><defs>{"".join(defs)}</defs>'
-            + f'<g fill="url(#rootg)" clip-path="url(#grow)">{"".join(segs)}{"".join(fine)}</g>{soil}{back_g}{title}{front_g}{foliage}{"".join(flags)}</svg>')
+            + f'<g fill="url(#rootg)" clip-path="url(#grow)">{"".join(segs)}{"".join(fine)}</g>{stem_g}{foliage}{title}{"".join(flags)}</svg>')
 
 
 def path_samples(beziers, n=26):
@@ -302,6 +302,53 @@ def tendril(x, y, ang, s, delay, turns=2.2):
     d = "M0 0 Q-6 -4 " + " ".join(f"L{px:.1f} {py:.1f}" for px, py in pts)
     return (f'<g transform="translate({x:.1f} {y:.1f}) rotate({ang:.0f}) scale({s:.2f})">'
             f'<path class="tendril" d="{d}" pathLength="1" style="--d:{delay:.2f}s"/></g>')
+
+def ground_vine_svg():
+    """Two intertwined ivy strands along the ground line, growing outward from the taproot."""
+    t0, t1 = .3, 2.6
+    stems, leaves, tend, masks, k = [], [], [], [], 0
+    for side in (-1, 1):
+        for strand, phase in ((0, 0), (1, 1)):
+            xs = [500 + side * d for d in range(0, 421, 60)]
+            K = [(x, 6 + (7 if (j + phase) % 2 else -5) * (0 if j == 0 else 1)) for j, x in enumerate(xs)]
+            K[-1] = (K[-1][0] + side * 10, K[-1][1] - 8)
+            bz = catmull(K)
+            n = 22
+            pts = path_samples(bz, n)
+            N = len(pts) - 1
+            w0 = 7 if strand == 0 else 5
+            stems.append(strip(pts, lambda i, N=N, w0=w0: w0 - (w0 - 1.4) * (i / N) ** .8, 0, N))
+            masks.append(centerline(bz))
+            when = lambda i, N=N: t0 + (t1 - t0) * (i / N)
+            if strand == 0:
+                # alternate leaves: small ones up, larger ones hanging down
+                for j in range(1, len(bz) + 1):
+                    for frac, up in ((.0, j % 2 == 1), (.5, j % 2 == 0)):
+                        i = min(N, int((j - 1 + frac) * n) + n // 3)
+                        x, y, _, _ = pts[i]
+                        if up:
+                            rot, sc = side * (25 + (j * 13) % 25), .55 + (j % 3) * .06
+                        else:
+                            rot, sc = 180 - side * (30 + (j * 17) % 30), .8 + (j % 3) * .08
+                        leaves.append(ivy(x, y, rot, sc, k, when(i) + .1)); k += 1
+                for j in (2, 5):
+                    i = j * n
+                    tend.append(tendril(pts[i][0], pts[i][1], 150 if side < 0 else 30, .7, when(i)))
+                end = pts[N]
+                leaves.append(ivy(end[0], end[1], side * 70, .75, k, t1)); k += 1
+                tend.append(tendril(end[0], end[1], 180 + side * 10 if side < 0 else -10, .8, t1))
+    grow = ('<mask id="gvgrow" maskUnits="userSpaceOnUse" x="0" y="-60" width="1000" height="140">'
+            + "".join(f'<path d="{d}" stroke="#fff" stroke-width="40" fill="none" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0">'
+                      f'<animate attributeName="stroke-dashoffset" values="1;1;0" keyTimes="0;{t0/t1:.3f};1" dur="{t1}s" fill="freeze"/></path>' for d in masks)
+            + '</mask>')
+    defs = ['<linearGradient id="vinec" x1="0" y1="-10" x2="0" y2="20" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6a7744"/><stop offset="1" stop-color="#4f5a33"/></linearGradient>',
+            '<linearGradient id="ivyA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9ab676"/><stop offset=".55" stop-color="#6f8f4e"/><stop offset="1" stop-color="#4f6d3a"/></linearGradient>',
+            '<linearGradient id="ivyB" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9c088"/><stop offset=".6" stop-color="#7d9a5a"/><stop offset="1" stop-color="#5b7744"/></linearGradient>',
+            grow]
+    stem_g = f'<g fill="url(#vinec)" mask="url(#gvgrow)">{"".join(stems)}</g>'
+    foliage = f'<g class="foliage">{"".join(tend)}{"".join(leaves)}</g>'
+    return stem_g, foliage, defs
+
 
 def vine_svg():
     K = [(228, 14), (236, -60), (268, -150), (350, -2), (450, -176), (560, -2), (670, -174), (748, -100),
