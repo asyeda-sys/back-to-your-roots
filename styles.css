@@ -464,3 +464,5 @@ body { background: linear-gradient(180deg, #f8f0dc 0%, #f3ead3 22%, #ece8d2 48%,
 /* Edge ivy drawn to each box's size */
 .vines.edge { position: absolute; inset: -24px; container-type: normal; pointer-events: none; z-index: 2; }
 .vines.edge svg { width: 100%; height: 100%; overflow: visible; display: block; }
+.card.vined, .scene-card.vined { position: relative; overflow: visible !important; }
+.scene-card.vined > svg.home-scene { border-radius: 26px; }

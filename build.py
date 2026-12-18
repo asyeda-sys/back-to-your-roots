@@ -85,7 +85,7 @@ def page(fname, title, desc, body, theme="", eyebrow=None, lede=None, tldr=None,
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=29">
+<link rel="stylesheet" href="styles.css?v=30">
 </head>
 <body class="{theme}">
 {GLOBAL_DEFS}{EDGE_DEFS}
@@ -366,12 +366,12 @@ EDGE_JS = """<script>(function(){
   all(); addEventListener('resize',all); addEventListener('load',all); if(document.fonts) document.fonts.ready.then(all);
 })();</script>"""
 
-VINED = ("origin-card", "toc", "nutshell", "callout")
+VINED = ("origin-card", "toc", "nutshell", "callout", "card vined", "scene-card vined")
 def add_vines(html):
     import re
     def rep(m):
         return m.group(0) + '<span class="vines edge" aria-hidden="true"><svg></svg></span>'
-    pat = r'<div class="(?:' + "|".join(re.escape(v) for v in VINED) + r')[^"]*"[^>]*>'
+    pat = r'<(?:div|figure) class="(?:' + "|".join(re.escape(v) for v in VINED) + r')[^"]*"[^>]*>'
     return re.sub(pat, rep, html)
 
 _DIV = None
@@ -1064,7 +1064,7 @@ body=f'''
 <section><div class="wrap">
   <h2>Example: the Friday before Eid</h2>
   <div class="grid g2" style="margin-top:16px;align-items:start">
-    <div class="card reveal">
+    <div class="card vined reveal">
       <div class="pills" style="margin-bottom:14px"><span class="pill">Syrian Arabic group</span><span class="pill">🍪 Baking</span></div>
       <h3>Ma’amoul (date &amp; walnut cookies)</h3>
       <p><b>Led by</b> two participants sharing family recipes</p>
@@ -1127,7 +1127,7 @@ body=f'''
 <section id="spaces" class="band"><div class="wrap">
   <span class="kicker" style="{kick('plum')}">{ico('home')} Spaces</span><h2>A glimpse of home</h2>
   <p class="sub">Local community centres, set up to feel familiar so people relax and open up.</p>
-  <figure class="scene-card reveal" style="margin-bottom:22px">{home_scene()}</figure>
+  <figure class="scene-card vined reveal" style="margin-bottom:22px">{home_scene()}</figure>
   <div class="grid g3">
     <div class="tile reveal" style="--c:var(--plum)"><span class="em">🖼️</span><h3>Nostalgic décor</h3><p>Photos, textiles, objects from home</p></div>
     <div class="tile reveal" style="--c:var(--plum)"><span class="em">🎶</span><h3>Familiar music</h3><p>Playing as people arrive</p></div>
