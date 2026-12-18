@@ -474,4 +474,4 @@ body { background: linear-gradient(180deg, #f8f0dc 0%, #f3ead3 22%, #ece8d2 48%,
 
 /* Title on one line */
 .hero-svg .t-one { font-size: 128px; word-spacing: 10px; }
-.hero-svg .t-pre .c-rt { fill: #4a6b38; stroke: #4a6b38; }
+.hero-svg .t-pre .c-rt { fill: var(--fri); stroke: var(--fri); }
