@@ -82,7 +82,7 @@ def page(fname, title, desc, body, theme="", eyebrow=None, lede=None, tldr=None,
 <title>{full_title}</title>
 <meta name="description" content="{desc}">
 <script>document.documentElement.classList.add('js')</script>
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body class="{theme}">
 <a class="skip" href="#main">Skip to content</a>
@@ -133,31 +133,77 @@ def bez(p0, p1, p2, p3, t):
     dy = 3*u*u*(p1[1]-p0[1]) + 6*u*t*(p2[1]-p1[1]) + 3*t*t*(p3[1]-p2[1])
     return x, y, dx, dy
 
+def ribbon(p0, p1, p2, p3, w0, w1, n=30):
+    """Filled, tapering root segment along a cubic bezier."""
+    L, Rt = [], []
+    for k in range(n + 1):
+        t = k / n
+        x, y, dx, dy = bez(p0, p1, p2, p3, t)
+        m = math.hypot(dx, dy) or 1
+        nx, ny = -dy / m, dx / m
+        w = (w0 + (w1 - w0) * t ** .8) / 2
+        L.append((x + nx * w, y + ny * w)); Rt.append((x - nx * w, y - ny * w))
+    pts = L + Rt[::-1]
+    d = "M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in pts) + "Z"
+    return (f'<path d="{d}"/><circle cx="{p0[0]:.1f}" cy="{p0[1]:.1f}" r="{w0/2:.1f}"/>'
+            f'<circle cx="{p3[0]:.1f}" cy="{p3[1]:.1f}" r="{w1/2:.1f}"/>')
+
+def leaf(x, y, ang, s, fill):
+    return (f'<path transform="translate({x} {y}) rotate({ang}) scale({s})" fill="{fill}" '
+            f'd="M0 0 C8 -11 26 -13 38 -3 C26 5 10 6 0 0Z"/>')
+
+def sprout(x, h, lean, delay, big=True):
+    tx, ty = x + lean, -h
+    stem = f'<path d="M{x} 4 Q{x + lean * .2} {-h * .55} {tx} {ty}" fill="none" stroke="#6d8550" stroke-width="{3.2 if big else 2.4}" stroke-linecap="round"/>'
+    lv = [leaf(tx, ty, -40, 1.05 if big else .75, "#7f9a5c"), leaf(tx, ty, -140 + 180, 1 if big else .7, "#6a8a4a")]
+    lv[1] = f'<path transform="translate({tx} {ty}) rotate(-150) scale({1 if big else .7}) scale(1 -1)" fill="#93ab72" d="M0 0 C8 -11 26 -13 38 -3 C26 5 10 6 0 0Z"/>'
+    if big:
+        mx, my = x + lean * .35, -h * .5
+        lv.append(leaf(mx, my, 20, .7, "#6a8a4a"))
+    return (f'<g class="sprout" style="--d:{delay:.2f}s"><g class="sway" style="--sd:{3 + (x % 7) * .3:.1f}s">'
+            + stem + "".join(lv) + '</g></g>')
+
 def roots_svg():
-    parts, defs, flags = [], [], []
-    parts.append('<path class="soil" d="M300 14 C380 -6 620 -6 700 14 C600 26 400 26 300 14z"/>')
+    tips = {c: (ex, ey - R) for c, _, ex, ey in FLAGS}
+    T0, T1 = (500, 8), (500, 70)
+    A, B, C = (360, 126), (500, 168), (640, 126)
+    segs = [ribbon(T0, (500, 20), (500, 50), T1, 34, 22),
+            ribbon(T1, (495, 100), (420, 108), A, 18, 11),
+            ribbon(T1, (502, 100), (498, 135), B, 18, 12),
+            ribbon(T1, (505, 100), (580, 108), C, 18, 11)]
+    groups = {"cn": A, "in": A, "gb": A, "ph": B, "sy": B, "vn": B, "it": C, "nz": C, "za": C}
+    fine = []
     for i, (code, name, ex, ey) in enumerate(FLAGS):
-        sx = 380 + i * 30
-        p0, p1, p2, p3 = (sx, 6), (sx, ey * .55), (ex, ey * .35), (ex, ey - R)
-        w = 7.5 - abs(i - 4) * .7
-        d = .1 + abs(i - 4) * .12
-        parts.append(f'<path class="root" pathLength="1" style="--d:{d:.2f}s" stroke-width="{w:.1f}" d="M{p0[0]} {p0[1]} C{p1[0]} {p1[1]:.0f} {p2[0]} {p2[1]:.0f} {p3[0]} {p3[1]}"/>')
-        for k, t in enumerate((.42, .68)):
-            x, y, dx, dy = bez(p0, p1, p2, p3, t)
-            L = math.hypot(dx, dy) or 1
-            nx, ny = -dy / L, dx / L
-            side = 1 if (i + k) % 2 else -1
-            ln = 22 - k * 6
-            x2, y2 = x + side * nx * ln, y + side * ny * ln + 10
-            cx, cy = x + side * nx * ln * .5, y + side * ny * ln * .5 - 4
-            parts.append(f'<path class="rootlet" pathLength="1" style="--d:{d+.7:.2f}s" stroke-width="2.8" d="M{x:.0f} {y:.0f} Q{cx:.0f} {cy:.0f} {x2:.0f} {y2:.0f}"/>')
+        P, Q = groups[code], tips[code]
+        c1 = (P[0] + (Q[0] - P[0]) * .45, P[1] + (Q[1] - P[1]) * .18)
+        c2 = (Q[0], Q[1] - (Q[1] - P[1]) * .55)
+        segs.append(ribbon(P, c1, c2, Q, 10, 5))
+        if i % 2 == 0:  # a few tapering side-roots
+            x, y, dx, dy = bez(P, c1, c2, Q, .5)
+            m = math.hypot(dx, dy) or 1
+            side = -1 if ex < 500 else 1
+            if code == "sy": side = 1
+            nx, ny = dx / m, dy / m
+            ex2, ey2 = x + side * 34 + nx * 18, y + 40
+            fine.append(ribbon((x, y), (x + side * 8, y + 14), (ex2 - side * 6, ey2 - 12), (ex2, ey2), 4.5, .6))
+    # flags pop in as the growing clip reaches them (clip grows 0 -> 480 over 2.2s from t=0.2s)
+    defs = ['<linearGradient id="rootg" x1="0" y1="-10" x2="0" y2="330" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5c3a22"/><stop offset="1" stop-color="#8c623f"/></linearGradient>',
+            '<clipPath id="grow"><rect x="-50" y="-20" width="1100" height="0"><animate attributeName="height" from="0" to="480" begin="0.2s" dur="2.2s" fill="freeze"/></rect></clipPath>']
+    flags = []
+    for code, name, ex, ey in FLAGS:
+        d = .2 + 2.2 * (ey - R + 20) / 480
         defs.append(f'<clipPath id="f{code}"><circle cx="{ex}" cy="{ey}" r="{R}"/></clipPath>')
-        flags.append(f'''<g class="flag-wrap" style="--d:{d+1.45:.2f}s"><g class="flag"><title>{name}</title>
+        flags.append(f'''<g class="flag-wrap" style="--d:{d:.2f}s"><g class="flag" style="--sd:{3.2 + (ex % 5) * .35:.2f}s;--sdel:-{(ex % 3) * .9:.1f}s"><title>{name}</title>
   <image href="https://flagcdn.com/{code}.svg" x="{ex-R*1.6:.0f}" y="{ey-R}" width="{R*3.2:.0f}" height="{R*2}" preserveAspectRatio="xMidYMid slice" clip-path="url(#f{code})"/>
-  <circle class="flag-ring" cx="{ex}" cy="{ey}" r="{R-2}"/><circle class="flag-edge" cx="{ex}" cy="{ey}" r="{R+1}"/>
-  <text x="{ex}" y="{ey+R+24}">{name}</text></g></g>''')
-    return (f'<svg class="roots-svg" viewBox="0 0 1000 380" role="img" aria-label="Roots growing from the word Roots, ending in the flags of '
-            + ", ".join(f[1] for f in FLAGS) + f'"><defs>{"".join(defs)}</defs>{"".join(parts)}{"".join(flags)}</svg>')
+  <circle class="flag-ring" cx="{ex}" cy="{ey}" r="{R-2}"/><circle class="flag-edge" cx="{ex}" cy="{ey}" r="{R+1}"/></g></g>''')
+    soil = '<path class="soil" d="M40 8 Q500 -10 960 8 L960 14 Q500 30 40 14Z"/>'
+    sprouts = "".join([sprout(95, 58, -10, 1.0), sprout(150, 34, 6, 1.25, False), sprout(212, 70, 8, 1.1),
+                       sprout(788, 66, -8, 1.15), sprout(850, 36, -6, 1.3, False), sprout(905, 56, 10, 1.05)])
+    grass = "".join(f'<path class="grass" d="M{x} 6 q{-3 if k%2 else 3} -10 {(-6 if k%2 else 6)} -{14 + (k*5)%9}" style="--d:{.9 + k*.05:.2f}s"/>'
+                    for k, x in enumerate([60, 70, 120, 128, 178, 185, 245, 252, 755, 762, 818, 826, 875, 882, 935, 942]))
+    return (f'<svg class="roots-svg" viewBox="0 -90 1000 450" role="img" aria-label="Roots growing beneath the word Roots, ending in the flags of '
+            + ", ".join(f[1] for f in FLAGS) + f'"><defs>{"".join(defs)}</defs>{soil}<g class="grass-g">{grass}</g>{sprouts}'
+            + f'<g fill="url(#rootg)" clip-path="url(#grow)">{"".join(segs)}{"".join(fine)}</g>{"".join(flags)}</svg>')
 
 
 # ================= HOME =================
@@ -215,22 +261,46 @@ body=f'''
 <header class="home-hero anim"><div class="wrap">
   <h1><span class="pre">Back to Your</span><span class="word">Roots</span></h1>
   {roots_svg()}
-  <p class="flag-note">Roots reaching to China, India, the UK, the Philippines, Syria, Vietnam, Italy, New Zealand and South Africa.</p>
   <p class="tagline">Helping older immigrant adults in Australia rebuild friendships, confidence and a sense of home — three mornings a week, in their own language, among people who share their roots.</p>
 </div></header>
 
 <section><div class="wrap">
   <div class="center"><span class="kicker" style="{kick('fri')}">Where it began</span><h2>Our origin story</h2></div>
-  <div class="origin" style="margin-top:34px">
-    <div class="reveal">
-      <div class="speech"><p>We don’t celebrate our traditions anymore because <span class="hl">who is there to celebrate with?</span> We have no friends here, even though we are here for 13 years.</p></div>
-      <div class="speaker"><span class="av">{ico('heart')}</span><b>An elderly Syrian woman</b></div>
+  <div class="origin-card reveal">
+    <figure class="quote-panel">
+      <svg class="khatam" aria-hidden="true"><defs><pattern id="khatam" width="64" height="64" patternUnits="userSpaceOnUse">
+        <g fill="none" stroke="#f3d9b5" stroke-width="1.3">
+          <rect x="16" y="16" width="32" height="32"/><rect x="16" y="16" width="32" height="32" transform="rotate(45 32 32)"/>
+          <path d="M32 9.4V0M54.6 32H64M32 54.6V64M9.4 32H0"/>
+          <rect x="-8" y="-8" width="16" height="16" transform="rotate(45 0 0)"/><rect x="56" y="-8" width="16" height="16" transform="rotate(45 64 0)"/>
+          <rect x="-8" y="56" width="16" height="16" transform="rotate(45 0 64)"/><rect x="56" y="56" width="16" height="16" transform="rotate(45 64 64)"/>
+          <circle cx="32" cy="32" r="5"/>
+        </g></pattern>
+        <radialGradient id="fade" cx="30%" cy="40%" r="80%"><stop offset="0" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity=".4"/></radialGradient>
+        <mask id="fadem"><rect width="100%" height="100%" fill="url(#fade)"/></mask></defs>
+        <rect width="100%" height="100%" fill="url(#khatam)" mask="url(#fadem)"/></svg>
+      <svg class="lantern" viewBox="0 0 60 150" aria-hidden="true">
+        <defs><radialGradient id="glow"><stop offset="0" stop-color="#ffd98a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient></defs>
+        <line x1="30" y1="0" x2="30" y2="30" stroke="#e2b76a" stroke-width="1.5"/>
+        <circle class="glow" cx="30" cy="78" r="30" fill="url(#glow)"/>
+        <g fill="none" stroke="#e8c27a" stroke-width="2" stroke-linejoin="round">
+          <circle cx="30" cy="33" r="3.5"/><path d="M18 52 L30 37 L42 52Z" fill="#b98a3e"/>
+          <rect x="15" y="52" width="30" height="6" fill="#b98a3e"/>
+          <path d="M15 58 L45 58 L49 96 L11 96Z" fill="rgba(255,210,120,.18)"/>
+          <path d="M23 58 L21 96M30 58V96M37 58 L39 96M13 77H47"/>
+          <path d="M22 68 Q25 62 28 68M32 68 Q35 62 38 68"/>
+          <rect x="11" y="96" width="38" height="6" fill="#b98a3e"/><path d="M14 102 L46 102 L30 122Z" fill="#b98a3e"/>
+          <circle cx="30" cy="126" r="3"/>
+        </g></svg>
+      <blockquote><p>We don’t celebrate our traditions anymore because <em>who is there to celebrate with?</em> We have no friends here, even though we are here for 13 years.</p></blockquote>
+      <figcaption>— An elderly Syrian woman</figcaption>
+    </figure>
+    <div class="origin-text">
+      <p class="lead">It began in a grocery store in Australia, during Eid.</p>
+      <p>An elderly Syrian couple had lived in Australia for 13 years and still had no one to celebrate with. Their story is common. Growing older <i>and</i> being a minority leaves many migrants isolated, which is linked to stroke, heart disease, cognitive decline and depression.</p>
+      <svg class="ornament" viewBox="0 0 220 24" aria-hidden="true"><g fill="none" stroke="var(--fri)" stroke-width="1.5"><path d="M0 12H84M136 12H220"/><rect x="100" y="2" width="20" height="20" transform="rotate(45 110 12)"/><rect x="100" y="2" width="20" height="20"/><circle cx="110" cy="12" r="3" fill="var(--fri)"/><circle cx="92" cy="12" r="2"/><circle cx="128" cy="12" r="2"/></g></svg>
+      <p class="close">Back to Your Roots was created so that no one has to celebrate alone.</p>
     </div>
-    <ul class="origin-points reveal">
-      <li><span class="icon-bub" style="{cv('plum')}">{ico('users')}</span><div><b>A “double jeopardy”</b><p>Growing older <i>and</i> being a minority leaves many older migrants isolated and lonely.</p></div></li>
-      <li><span class="icon-bub" style="{cv('fri')}">{ico('pulse')}</span><div><b>It harms health</b><p>Isolation is linked to stroke, heart disease, cognitive decline, depression and early death.</p></div></li>
-      <li><span class="icon-bub" style="{cv('wed')}">{ico('target')}</span><div><b>And costs more</b><p>Lonely older people visit doctors more often, partly just to talk to someone.</p></div></li>
-    </ul>
   </div>
 </div></section>
 
