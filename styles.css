@@ -456,3 +456,7 @@ body { background: linear-gradient(180deg, #f8f0dc 0%, #f3ead3 22%, #ece8d2 48%,
 .roots-svg.hero-svg { max-width: 680px; }
 .hero-svg .t-pre, .hero-svg .t-word { font-size: 150px; }
 .hero-svg .t-word { fill: #4a6b38; stroke: #4a6b38 !important; }
+
+/* Corner ivy scales to its box so it never runs past the box's edges */
+.vines { container-type: size; }
+.vines .cv { width: min(230px, 62cqh, 40cqw) !important; height: min(230px, 62cqh, 40cqw) !important; }
