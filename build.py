@@ -86,7 +86,7 @@ def page(fname, title, desc, body, theme="", eyebrow=None, lede=None, tldr=None,
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=40">
+<link rel="stylesheet" href="styles.css?v=41">
 </head>
 <body class="{theme}">
 {GLOBAL_DEFS}{EDGE_DEFS}
@@ -882,8 +882,7 @@ def hub():
     arrows = ('<svg class="hub-arrows" aria-hidden="true"><defs><marker id="hubhead" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
               '<path d="M0 0 L10 5 L0 10 z" fill="#7a4a2c"/></marker></defs><g class="lines"></g></svg>')
     core = '<div class="core reveal"><div class="core-in"><b>Social isolation<br>&amp; loneliness</b></div></div>'
-    ring = '<div class="ring" aria-hidden="true">' + ivy_ring() + '</div>'
-    return f'<div class="hub">{ring}{arrows}{cards}{core}</div>' + HUB_JS + RING_JS
+    return f'<div class="hub">{arrows}{cards}{core}</div>' + HUB_JS
 
 TOC = f'''<div class="toc reveal">
   <div><div class="lbl">IF WE BUILD…</div><div class="ifs">
@@ -1023,8 +1022,7 @@ body=f'''
 
 <section id="theory"><div class="wrap">
   <h2>The causal map</h2>
-  <p class="sub">Each colour is a different kind of link. Gold arrows show where the program breaks the vicious cycle.</p>
-  {cmap()}
+    {cmap()}
 </div></section>
 
 <section class="band"><div class="wrap">

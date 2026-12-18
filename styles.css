@@ -555,3 +555,13 @@ body { background: linear-gradient(180deg, #f8f0dc 0%, #f3ead3 22%, #ece8d2 48%,
 .cm-burst { animation: cmburst 1.6s ease-in-out infinite; }
 @keyframes cmburst { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.18); opacity: .7; } }
 @media (prefers-reduced-motion: reduce) { .cm-burst { animation: none; } }
+
+/* Causal map nodes in the site palette */
+.cm-node.mig { background: #a8762e; } .cm-node.age { background: #6b4a32; }
+.cm-node[data-id="lang"], .cm-node[data-id="bel"], .cm-node[data-id="per"], .cm-node[data-id="par"] { background: #e4ebd6; }
+.cm-node[data-id="lang"] b, .cm-node[data-id="bel"] b, .cm-node[data-id="per"] b, .cm-node[data-id="par"] b { color: #2f4a26; }
+.cm-node[data-id="lang"] span, .cm-node[data-id="bel"] span, .cm-node[data-id="per"] span, .cm-node[data-id="par"] span { color: #4f6644; }
+.cm-node.core { background: #7a4a2c; }
+.cm-node.prog { background: #3f5a34; } .cm-node.prog b { color: #fbf4e2; } .cm-node.prog span { color: #d9e2c6; } .cm-node.prog .ico { color: #e3bf62; }
+.cm-node[data-id="hl"], .cm-node[data-id="co"] { background: #e2d3ae; }
+.cm-node[data-id="hl"] b, .cm-node[data-id="co"] b { color: #3a2e1e; } .cm-node[data-id="hl"] span, .cm-node[data-id="co"] span { color: #5e4c34; }
