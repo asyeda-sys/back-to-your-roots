@@ -67,7 +67,7 @@ def page(fname, title, desc, body, theme="", eyebrow=None, lede=None, tldr=None,
         pager += "</nav></div>"
     hero = ""
     if not home:
-        hero = f'''<header class="hero"><div class="wrap">
+        hero = f'''<header class="hero">{lanterns(False)}<div class="wrap">
   <span class="kicker">{eyebrow}</span>
   <h1>{title}</h1>
   <p class="lede">{lede}</p>
@@ -85,7 +85,7 @@ def page(fname, title, desc, body, theme="", eyebrow=None, lede=None, tldr=None,
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=16">
+<link rel="stylesheet" href="styles.css?v=17">
 </head>
 <body class="{theme}">
 {GLOBAL_DEFS}
@@ -632,6 +632,49 @@ CONDS = [
     ("lock", "Digital-by-default", "Services moved online, leaving many locked out."),
     ("hourglass", "Ageism", "Exclusion from others, and self-doubt from within."),
 ]
+def lantern_svg(cord, v):
+    """A pierced brass lantern hanging on a cord. v picks one of three shapes."""
+    H = cord + 120
+    top = f'<line x1="0" y1="0" x2="0" y2="{cord}" stroke="#7a5a32" stroke-width="1.4"/><circle cx="0" cy="{cord + 3}" r="3.5" fill="none" stroke="#a7823f" stroke-width="2"/>'
+    y = cord + 6
+    glow = f'<circle class="glow" cx="0" cy="{y + 52}" r="46" fill="url(#lgGlow)"/>'
+    if v == 0:   # Moroccan dome
+        body = (f'<path d="M-10 {y+14} Q0 {y-2} 10 {y+14}Z" fill="url(#lgGold)"/><rect x="-14" y="{y+14}" width="28" height="5" rx="1" fill="url(#lgGold)"/>'
+                f'<path d="M-14 {y+19} C-24 {y+40} -24 {y+70} -12 {y+88} L12 {y+88} C24 {y+70} 24 {y+40} 14 {y+19}Z" fill="url(#lgBody)" stroke="#8a6526" stroke-width="1.5"/>'
+                f'<path d="M-7 {y+28} Q0 {y+22} 7 {y+28} L7 {y+52} L-7 {y+52}Z M-7 {y+58} L7 {y+58} L5 {y+78} L-5 {y+78}Z" fill="#fff3c4" opacity=".75"/>'
+                f'<path d="M-14 {y+19} C-24 {y+40} -24 {y+70} -12 {y+88} M14 {y+19} C24 {y+40} 24 {y+70} 12 {y+88}" fill="none" stroke="#e8c76a" stroke-width="1" opacity=".7"/>'
+                f'<rect x="-14" y="{y+88}" width="28" height="5" rx="1" fill="url(#lgGold)"/><path d="M-8 {y+93} L8 {y+93} L0 {y+108}Z" fill="url(#lgGold)"/>'
+                f'<line x1="0" y1="{y+108}" x2="0" y2="{y+116}" stroke="#a7823f" stroke-width="1.5"/><circle cx="0" cy="{y+118}" r="2.5" fill="#c9a24a"/>')
+    elif v == 1:  # hexagonal fanous
+        body = (f'<path d="M-12 {y+16} L0 {y} L12 {y+16}Z" fill="url(#lgGold)"/><rect x="-16" y="{y+16}" width="32" height="5" fill="url(#lgGold)"/>'
+                f'<path d="M-16 {y+21} L16 {y+21} L20 {y+66} L-20 {y+66}Z" fill="url(#lgBody)" stroke="#8a6526" stroke-width="1.5"/>'
+                f'<path d="M-6 {y+21} L-7 {y+66} M6 {y+21} L7 {y+66} M-18 {y+44} H18" stroke="#8a6526" stroke-width="1.3"/>'
+                f'<path d="M-3 {y+28} l3 -4 3 4 -3 4z M-3 {y+52} l3 -4 3 4 -3 4z" fill="#fff3c4"/>'
+                f'<rect x="-20" y="{y+66}" width="40" height="6" fill="url(#lgGold)"/><path d="M-16 {y+72} L16 {y+72} L0 {y+94}Z" fill="url(#lgGold)"/>'
+                f'<circle cx="0" cy="{y+98}" r="3" fill="#c9a24a"/>')
+    else:         # round pierced globe (Turkish)
+        holes = "".join(f'<circle cx="{8*math.cos(a):.1f}" cy="{y+48+18*math.sin(a):.1f}" r="2.2" fill="#fff3c4"/>' for a in [i*math.pi/4 for i in range(8)])
+        body = (f'<rect x="-6" y="{y}" width="12" height="8" fill="url(#lgGold)"/>'
+                f'<ellipse cx="0" cy="{y+48}" rx="24" ry="38" fill="url(#lgBody)" stroke="#8a6526" stroke-width="1.5"/>'
+                f'<ellipse cx="0" cy="{y+48}" rx="13" ry="38" fill="none" stroke="#e8c76a" stroke-width="1" opacity=".7"/>{holes}'
+                f'<circle cx="0" cy="{y+48}" r="3" fill="#fff3c4"/><path d="M-6 {y+86} L6 {y+86} L0 {y+100}Z" fill="url(#lgGold)"/>'
+                f'<circle cx="0" cy="{y+103}" r="2.5" fill="#c9a24a"/>')
+    return f'<svg viewBox="-30 0 60 {H}" aria-hidden="true">{glow}{top}{body}</svg>'
+
+LANTERN_DEFS = ('<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'
+    '<linearGradient id="lgGold" x1="0" x2="1"><stop offset="0" stop-color="#8a6526"/><stop offset=".45" stop-color="#e3bf62"/><stop offset=".6" stop-color="#f3d98c"/><stop offset="1" stop-color="#9a7230"/></linearGradient>'
+    '<linearGradient id="lgBody" x1="0" x2="1"><stop offset="0" stop-color="#9c7431"/><stop offset=".5" stop-color="#dcb257"/><stop offset="1" stop-color="#8f6a2c"/></linearGradient>'
+    '<radialGradient id="lgGlow"><stop offset="0" stop-color="#ffd98a" stop-opacity=".7"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>'
+    '</defs></svg>')
+
+def lanterns(home=True):
+    spots = ([(3, 70, 0, "o"), (9, 150, 1, "m"), (15.5, 40, 2, "o"), (84.5, 50, 2, "o"), (91, 135, 0, "m"), (97, 80, 1, "o")] if home
+             else [(4, 30, 1, "m"), (10, 90, 0, "o"), (90, 70, 2, "o"), (96, 20, 0, "m")])
+    out = []
+    for i, (x, cord, v, cls) in enumerate(spots):
+        out.append(f'<div class="ln {cls}" style="left:calc({x}% - 27px);--sd:{3.4 + (i % 3) * .7:.1f}s;--dl:-{i * .6:.1f}s">{lantern_svg(cord, v)}</div>')
+    return '<div class="lanterns">' + LANTERN_DEFS + "".join(out) + '</div>'
+
 def ivy_ring():
     """Elliptical ivy ring drawn in the browser so it passes through the centre of each node."""
     syms = "".join(f'<g id="rl{k}">{ivy(0, 0, 0, 1, k, 0, cls="leaf-s")}</g>' for k in range(6))
@@ -685,7 +728,7 @@ page("index.html", "Back to Your Roots",
 "A peer-led community program helping older immigrant adults in Australia rebuild friendships, confidence and a sense of home.",
 home=True,
 body=f'''
-<header class="home-hero anim"><div class="wrap">
+<header class="home-hero anim">{lanterns()}<div class="wrap">
   <h1 class="sr-only">Back to Your Roots</h1>
   {roots_svg()}
   <p class="tagline">Helping older immigrant adults in Australia rebuild friendships, confidence and a sense of home — three mornings a week, in their own language, among people who share their roots.</p>
