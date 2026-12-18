@@ -85,7 +85,7 @@ def page(fname, title, desc, body, theme="", eyebrow=None, lede=None, tldr=None,
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=21">
+<link rel="stylesheet" href="styles.css?v=22">
 </head>
 <body class="{theme}">
 {GLOBAL_DEFS}
@@ -803,14 +803,14 @@ body=f'''
 <section><div class="wrap">
   <div class="center"><span class="kicker" style="{kick('bud')}">The program</span><h2>How it works</h2>
   <p class="sub">A small group of people who share your language and culture, meeting in a space that feels like home.</p></div>
-  <div class="hiw"><figure class="scene-card reveal">{home_scene()}<figcaption><b>A glimpse of home.</b> Sessions run in local community centres dressed with familiar décor, music and food.</figcaption></figure>
+  <div class="hiw"><figure class="scene-card reveal">{home_scene().replace('<svg class="home-scene"', '<svg class="home-scene" preserveAspectRatio="xMidYMid slice"', 1)}</figure>
   <div class="facts hiw-facts reveal">
     <a class="fact" href="people.html#cohorts" style="{cv('bud')};text-decoration:none">{ico('users')}<strong>12–20</strong><span>people per group</span></a>
     <a class="fact" href="people.html#cohorts" style="{cv('mon')};text-decoration:none">{ico('globe')}<strong>Same</strong><span>language &amp; culture</span></a>
     <a class="fact" href="#week" style="{cv('wed')};text-decoration:none">{ico('calendar')}<strong>3×</strong><span>sessions a week</span></a>
     <a class="fact" href="people.html#facilitators" style="{cv('fri')};text-decoration:none">{ico('chat')}<strong>1</strong><span>bilingual peer leader</span></a>
-    <a class="fact" href="people.html#buddies" style="{cv('bud')};text-decoration:none">{ico('phone')}<strong>1:1</strong><span>senior buddy each</span></a>
-    <a class="fact" href="people.html#spaces" style="{cv('plum')};text-decoration:none">{ico('home')}<strong>Home</strong><span>familiar food, music, décor</span></a>
+    <a class="fact" href="people.html#buddies" style="{cv('bud')};text-decoration:none">{ico('phone')}<strong>1:1</strong><span>senior buddies assigned</span></a>
+    <a class="fact" href="people.html#spaces" style="{cv('plum')};text-decoration:none">{ico('home')}<strong>A glimpse of home</strong><span>familiar food, music, décor</span></a>
   </div></div>
 </div></section>
 
