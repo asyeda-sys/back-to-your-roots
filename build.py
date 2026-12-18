@@ -1030,10 +1030,6 @@ body=f'''
   <div style="margin-top:20px">{TOC}</div>
 </div></section>
 
-<section><div class="wrap small muted">
-  <h3>Sources</h3>
-  <p>Asante &amp; Tuffour, 2022 · Engel &amp; Mihalopoulos, 2024 · FECCA, 2015 · Joshi et al., 2024 · Ogrin et al., 2021 · World Health Organization, 2021</p>
-</div></section>
 ''')
 
 
