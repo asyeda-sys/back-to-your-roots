@@ -67,7 +67,7 @@ def page(fname, title, desc, body, theme="", eyebrow=None, lede=None, tldr=None,
         pager += "</nav></div>"
     hero = ""
     if not home:
-        hero = f'''<header class="hero">{lanterns(False)}<div class="wrap">
+        hero = f'''<header class="hero"><div class="wrap">
   <span class="kicker">{eyebrow}</span>
   <h1>{title}</h1>
   <p class="lede">{lede}</p>
@@ -85,7 +85,7 @@ def page(fname, title, desc, body, theme="", eyebrow=None, lede=None, tldr=None,
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20">
+<link rel="stylesheet" href="styles.css?v=21">
 </head>
 <body class="{theme}">
 {GLOBAL_DEFS}
@@ -746,7 +746,7 @@ page("index.html", "Back to Your Roots",
 "A peer-led community program helping older immigrant adults in Australia rebuild friendships, confidence and a sense of home.",
 home=True,
 body=f'''
-<header class="home-hero anim">{lanterns()}<div class="wrap">
+<header class="home-hero anim"><div class="wrap">
   <h1 class="sr-only">Back to Your Roots</h1>
   {roots_svg()}
   <p class="tagline">Helping older immigrant adults in Australia rebuild friendships, confidence and a sense of home — three mornings a week, in their own language, among people who share their roots.</p>
