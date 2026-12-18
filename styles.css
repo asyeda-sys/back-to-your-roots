@@ -565,3 +565,10 @@ body { background: linear-gradient(180deg, #f8f0dc 0%, #f3ead3 22%, #ece8d2 48%,
 .cm-node.prog { background: #3f5a34; } .cm-node.prog b { color: #fbf4e2; } .cm-node.prog span { color: #d9e2c6; } .cm-node.prog .ico { color: #e3bf62; }
 .cm-node[data-id="hl"], .cm-node[data-id="co"] { background: #e2d3ae; }
 .cm-node[data-id="hl"] b, .cm-node[data-id="co"] b { color: #3a2e1e; } .cm-node[data-id="hl"] span, .cm-node[data-id="co"] span { color: #5e4c34; }
+
+/* Causal map: softer, less saturated fills */
+.cm-node.mig { background: #a37f4e; } .cm-node.age { background: #705a48; }
+.cm-node[data-id="lang"], .cm-node[data-id="bel"], .cm-node[data-id="per"], .cm-node[data-id="par"] { background: #e7eadf; }
+.cm-node.core { background: #7d5a40; }
+.cm-node.prog { background: #52654a; } .cm-node.prog .ico { color: #dcc07a; }
+.cm-node[data-id="hl"], .cm-node[data-id="co"] { background: #e4d9c1; }

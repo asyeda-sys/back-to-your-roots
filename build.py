@@ -86,7 +86,7 @@ def page(fname, title, desc, body, theme="", eyebrow=None, lede=None, tldr=None,
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=41">
+<link rel="stylesheet" href="styles.css?v=42">
 </head>
 <body class="{theme}">
 {GLOBAL_DEFS}{EDGE_DEFS}
@@ -658,7 +658,7 @@ calendar = '<div class="cal">' + "".join([
     cal_day("Sun", "bud", BUDDY(["Weekend check-in", "See you Monday?"])),
 ]) + '</div>'
 
-CM_COLORS = {"mig": "#a8762e", "age": "#6b4a32", "feed": "#7f9c6a", "cyc": "#7a4a2c", "out": "#b39462", "prog": "#e8a90c"}
+CM_COLORS = {"mig": "#a37f4e", "age": "#705a48", "feed": "#8fa182", "cyc": "#7d5a40", "out": "#b9a27f", "prog": "#d2a947"}
 CM_LEGEND = [("mig", "Migration causes"), ("age", "Ageism causes"), ("feed", "Feeds isolation &amp; loneliness"),
              ("cyc", "The vicious cycle"), ("out", "Leads to"), ("prog", "Program breaks the cycle")]
 
