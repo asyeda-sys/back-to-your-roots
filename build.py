@@ -82,7 +82,7 @@ def page(fname, title, desc, body, theme="", eyebrow=None, lede=None, tldr=None,
 <title>{full_title}</title>
 <meta name="description" content="{desc}">
 <script>document.documentElement.classList.add('js')</script>
-<link rel="stylesheet" href="styles.css?v=4">
+<link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body class="{theme}">
 <a class="skip" href="#main">Skip to content</a>
@@ -196,14 +196,103 @@ def roots_svg():
         flags.append(f'''<g class="flag-wrap" style="--d:{d:.2f}s"><g class="flag" style="--sd:{3.2 + (ex % 5) * .35:.2f}s;--sdel:-{(ex % 3) * .9:.1f}s"><title>{name}</title>
   <image href="https://flagcdn.com/{code}.svg" x="{ex-R*1.6:.0f}" y="{ey-R}" width="{R*3.2:.0f}" height="{R*2}" preserveAspectRatio="xMidYMid slice" clip-path="url(#f{code})"/>
   <circle class="flag-ring" cx="{ex}" cy="{ey}" r="{R-2}"/><circle class="flag-edge" cx="{ex}" cy="{ey}" r="{R+1}"/></g></g>''')
-    soil = '<path class="soil" d="M40 8 Q500 -10 960 8 L960 14 Q500 30 40 14Z"/>'
-    sprouts = "".join([sprout(95, 58, -10, 1.0), sprout(150, 34, 6, 1.25, False), sprout(212, 70, 8, 1.1),
-                       sprout(788, 66, -8, 1.15), sprout(850, 36, -6, 1.3, False), sprout(905, 56, 10, 1.05)])
-    grass = "".join(f'<path class="grass" d="M{x} 6 q{-3 if k%2 else 3} -10 {(-6 if k%2 else 6)} -{14 + (k*5)%9}" style="--d:{.9 + k*.05:.2f}s"/>'
-                    for k, x in enumerate([60, 70, 120, 128, 178, 185, 245, 252, 755, 762, 818, 826, 875, 882, 935, 942]))
-    return (f'<svg class="roots-svg" viewBox="0 -90 1000 450" role="img" aria-label="Roots growing beneath the word Roots, ending in the flags of '
-            + ", ".join(f[1] for f in FLAGS) + f'"><defs>{"".join(defs)}</defs>{soil}<g class="grass-g">{grass}</g>{sprouts}'
+    soil = '<path class="soil" d="M120 8 Q500 -8 880 8 L880 14 Q500 28 120 14Z"/>'
+    # small root flare under the tree trunk
+    fine.append(ribbon((222, 10), (214, 22), (198, 32), (186, 46), 9, 1))
+    fine.append(ribbon((226, 10), (234, 24), (248, 32), (262, 42), 8, 1))
+    tree, tdefs = tree_svg()
+    defs += tdefs
+    title = ('<text class="t-pre" x="500" y="-212" text-anchor="middle" textLength="455" lengthAdjust="spacingAndGlyphs">Back to Your</text>'
+             '<text class="t-word" x="500" y="-14" text-anchor="middle" textLength="470" lengthAdjust="spacingAndGlyphs">Roots</text>')
+    return (f'<svg class="hero-svg roots-svg" viewBox="0 -400 1000 750" role="img" aria-label="Back to Your Roots: a tree wraps around the title, and its roots grow down to the flags of '
+            + ", ".join(f[1] for f in FLAGS) + f'"><defs>{"".join(defs)}</defs>{soil}{title}{tree}'
             + f'<g fill="url(#rootg)" clip-path="url(#grow)">{"".join(segs)}{"".join(fine)}</g>{"".join(flags)}</svg>')
+
+
+def path_samples(beziers, n=26):
+    pts = []
+    for bi, (p0, p1, p2, p3) in enumerate(beziers):
+        for k in range(n + (1 if bi == len(beziers) - 1 else 0)):
+            pts.append(bez(p0, p1, p2, p3, k / n))
+    return pts
+
+def multi_ribbon(beziers, w0, w1):
+    pts = path_samples(beziers)
+    N = len(pts) - 1
+    L, Rt = [], []
+    for i, (x, y, dx, dy) in enumerate(pts):
+        m = math.hypot(dx, dy) or 1
+        nx, ny = -dy / m, dx / m
+        w = (w0 + (w1 - w0) * (i / N) ** .7) / 2
+        L.append((x + nx * w, y + ny * w)); Rt.append((x - nx * w, y - ny * w))
+    d = "M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in L + Rt[::-1]) + "Z"
+    end = pts[-1]
+    return f'<path d="{d}"/><circle cx="{end[0]:.1f}" cy="{end[1]:.1f}" r="{w1/2:.1f}"/>', pts
+
+def centerline(beziers):
+    p = beziers[0][0]
+    return f"M{p[0]} {p[1]} " + " ".join(f"C{a[0]} {a[1]} {b[0]} {b[1]} {c[0]} {c[1]}" for _, a, b, c in beziers)
+
+LEAF_D = "M0 0 C6 -9 22 -11 34 -2 C22 6 8 7 0 0Z"
+LEAF_G = ["#6f8a52", "#86a065", "#5b7743", "#97ad74"]
+
+def leaf_at(x, y, ang, s, k, delay):
+    col = LEAF_G[k % len(LEAF_G)]
+    return (f'<g transform="translate({x:.1f} {y:.1f}) rotate({ang:.0f}) scale({s:.2f})">'
+            f'<g class="leaf" style="--d:{delay:.2f}s;--fd:{2.6 + (k % 5) * .4:.1f}s">'
+            f'<path d="{LEAF_D}" fill="{col}"/><path d="M3 0 Q16 -2 30 -2" stroke="#4d6638" stroke-width=".9" fill="none" opacity=".55"/></g></g>')
+
+def leaves_along(pts, start, step, scale, k0, t0, t1, center=(500, -190), alt_every=3, inner_scale=.7, spread=55):
+    out, k = [], k0
+    N = len(pts) - 1
+    f = start
+    while f <= 1.0001:
+        i = min(N, int(f * N))
+        x, y, dx, dy = pts[i]
+        a = math.degrees(math.atan2(dy, dx))
+        nx, ny = -dy, dx
+        outward = 1 if (nx * (x - center[0]) + ny * (y - center[1])) > 0 else -1
+        side = outward if (k % alt_every) else -outward
+        s = scale * (1 if side == outward else inner_scale) * (.85 + .3 * ((k * 37) % 10) / 10)
+        ang = a + (-spread if side > 0 else spread) * (1 if True else 1)
+        ang = a + 90 * side - (35 * side)  # lean the leaf forward along the branch
+        out.append(leaf_at(x, y, ang, s, k, t0 + (t1 - t0) * f))
+        k += 1; f += step
+    return out, k
+
+def tree_svg():
+    trunk_b = [((222, 14), (214, -40), (200, -95), (212, -150)),
+               ((212, -150), (222, -200), (205, -262), (262, -300)),
+               ((262, -300), (360, -352), (620, -356), (720, -312)),
+               ((720, -312), (775, -288), (800, -250), (772, -222))]
+    vine_b = [((214, -170), (300, -188), (380, -158), (470, -172)),
+              ((470, -172), (560, -186), (650, -158), (738, -176)),
+              ((738, -176), (775, -183), (792, -200), (782, -214))]
+    twig_b = [((206, -70), (190, -82), (175, -96), (160, -104))]
+    twig2_b = [((490, -339), (488, -355), (480, -370), (468, -380))]
+    trunk, tp = multi_ribbon(trunk_b, 30, 4)
+    vine, vp = multi_ribbon(vine_b, 8, 2.5)
+    twig, wp = multi_ribbon(twig_b, 6, 1.5)
+    twig2, w2p = multi_ribbon(twig2_b, 5, 1.5)
+    # leaves (staggered pop-in as the branch grows)
+    lv, k = leaves_along(tp, .26, .032, 1.3, 0, 1.6, 3.2)
+    l2, k = leaves_along(vp, .05, .06, .72, k, 2.2, 3.4, alt_every=2, inner_scale=1)
+    l3 = [leaf_at(160, -104, -150, .8, k, 1.8), leaf_at(160, -104, -200, .7, k + 1, 1.9),
+          leaf_at(468, -380, -120, .8, k + 2, 2.6), leaf_at(468, -380, -60, .75, k + 3, 2.7)]
+    # leafy clusters at the branch tips
+    tip = tp[-1]; vt = vp[-1]
+    cl = [leaf_at(tip[0], tip[1], a, s, k + 4 + j, 3.1 + j * .06) for j, (a, s) in enumerate([(30, 1.1), (75, 1.2), (120, 1), (160, .9), (-10, .9)])]
+    cl += [leaf_at(vt[0], vt[1], a, .6, k + 10 + j, 3.3) for j, a in enumerate([-120, -70, -20])]
+    berries = "".join(f'<circle class="berry" cx="{x}" cy="{y}" r="5" style="--d:{d}s"/>' for x, y, d in [(330, -340, 3.0), (640, -347, 3.2), (790, -238, 3.4), (186, -238, 2.8)])
+    grow = ('<mask id="treegrow" maskUnits="userSpaceOnUse" x="0" y="-420" width="1000" height="460">'
+            f'<path d="{centerline(trunk_b)}" stroke="#fff" stroke-width="80" fill="none" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0">'
+            '<animate attributeName="stroke-dashoffset" values="1;1;0" keyTimes="0;.2;1" dur="3s" fill="freeze"/></path>'
+            f'<path d="{centerline(vine_b)} {centerline(twig_b)} {centerline(twig2_b)}" stroke="#fff" stroke-width="40" fill="none" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0">'
+            '<animate attributeName="stroke-dashoffset" values="1;1;0" keyTimes="0;.55;1" dur="3.4s" fill="freeze"/></path></mask>')
+    bark = '<linearGradient id="bark" x1="0" y1="20" x2="0" y2="-360" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5c3a22"/><stop offset="1" stop-color="#7d5536"/></linearGradient>'
+    svg = (f'<g class="tree"><g fill="url(#bark)" mask="url(#treegrow)">{trunk}{vine}{twig}{twig2}</g>'
+           f'{"".join(lv + l2 + l3 + cl)}{berries}</g>')
+    return svg, [bark, grow]
 
 
 # ================= HOME =================
@@ -259,7 +348,7 @@ page("index.html", "Back to Your Roots",
 home=True,
 body=f'''
 <header class="home-hero anim"><div class="wrap">
-  <h1><span class="pre">Back to Your</span><span class="word">Roots</span></h1>
+  <h1 class="sr-only">Back to Your Roots</h1>
   {roots_svg()}
   <p class="tagline">Helping older immigrant adults in Australia rebuild friendships, confidence and a sense of home — three mornings a week, in their own language, among people who share their roots.</p>
 </div></header>
