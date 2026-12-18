@@ -328,7 +328,8 @@ h3 { font-size: 1.12rem; line-height: 1.3; margin: 0 0 4px; }
 .roots-svg.hero-svg { margin: 0 auto; max-width: 940px; }
 .hero-svg text { font-family: var(--serif); font-weight: 700; }
 .hero-svg .t-pre { font-size: 78px; fill: var(--ink); }
-.hero-svg .t-word { font-size: 196px; fill: var(--fri); letter-spacing: -2px; }
+.hero-svg .t-word { font-size: 196px; fill: var(--fri); letter-spacing: -2px; paint-order: stroke; stroke: var(--bg); stroke-width: 10px; stroke-linejoin: round; }
+.hero-svg .t-pre { paint-order: stroke; stroke: var(--bg); stroke-width: 8px; stroke-linejoin: round; }
 .hero-svg .leaf { transform-box: fill-box; transform-origin: 0% 60%; transform: scale(0); animation: leafpop .55s cubic-bezier(.3,1.6,.5,1) forwards, flutter var(--fd, 3s) ease-in-out calc(var(--d, 2s) + .6s) infinite alternate; animation-delay: var(--d, 2s), calc(var(--d, 2s) + .6s); }
 .hero-svg .berry { fill: #a5502f; stroke: #fbf7f0; stroke-width: 2; transform-box: fill-box; transform-origin: center; transform: scale(0); animation: leafpop .5s cubic-bezier(.3,1.8,.5,1) forwards; animation-delay: var(--d, 3s); }
 @keyframes leafpop { from { transform: scale(0); } to { transform: scale(1); } }

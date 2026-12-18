@@ -82,7 +82,7 @@ def page(fname, title, desc, body, theme="", eyebrow=None, lede=None, tldr=None,
 <title>{full_title}</title>
 <meta name="description" content="{desc}">
 <script>document.documentElement.classList.add('js')</script>
-<link rel="stylesheet" href="styles.css?v=5">
+<link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body class="{theme}">
 <a class="skip" href="#main">Skip to content</a>
@@ -197,16 +197,13 @@ def roots_svg():
   <image href="https://flagcdn.com/{code}.svg" x="{ex-R*1.6:.0f}" y="{ey-R}" width="{R*3.2:.0f}" height="{R*2}" preserveAspectRatio="xMidYMid slice" clip-path="url(#f{code})"/>
   <circle class="flag-ring" cx="{ex}" cy="{ey}" r="{R-2}"/><circle class="flag-edge" cx="{ex}" cy="{ey}" r="{R+1}"/></g></g>''')
     soil = '<path class="soil" d="M120 8 Q500 -8 880 8 L880 14 Q500 28 120 14Z"/>'
-    # small root flare under the tree trunk
-    fine.append(ribbon((222, 10), (214, 22), (198, 32), (186, 46), 9, 1))
-    fine.append(ribbon((226, 10), (234, 24), (248, 32), (262, 42), 8, 1))
-    tree, tdefs = tree_svg()
+    wood, foliage, tdefs = tree_svg()
     defs += tdefs
-    title = ('<text class="t-pre" x="500" y="-212" text-anchor="middle" textLength="455" lengthAdjust="spacingAndGlyphs">Back to Your</text>'
+    title = ('<text class="t-pre" x="500" y="-222" text-anchor="middle" textLength="455" lengthAdjust="spacingAndGlyphs">Back to Your</text>'
              '<text class="t-word" x="500" y="-14" text-anchor="middle" textLength="470" lengthAdjust="spacingAndGlyphs">Roots</text>')
-    return (f'<svg class="hero-svg roots-svg" viewBox="0 -400 1000 750" role="img" aria-label="Back to Your Roots: a tree wraps around the title, and its roots grow down to the flags of '
-            + ", ".join(f[1] for f in FLAGS) + f'"><defs>{"".join(defs)}</defs>{soil}{title}{tree}'
-            + f'<g fill="url(#rootg)" clip-path="url(#grow)">{"".join(segs)}{"".join(fine)}</g>{"".join(flags)}</svg>')
+    return (f'<svg class="hero-svg roots-svg" viewBox="0 -420 1000 770" role="img" aria-label="Back to Your Roots: the taproot rises as a tree trunk behind the title and its leafy branches wrap around the words; below, roots grow down to the flags of '
+            + ", ".join(f[1] for f in FLAGS) + f'"><defs>{"".join(defs)}</defs>{wood}'
+            + f'<g fill="url(#rootg)" clip-path="url(#grow)">{"".join(segs)}{"".join(fine)}</g>{soil}{title}{foliage}{"".join(flags)}</svg>')
 
 
 def path_samples(beziers, n=26):
@@ -261,38 +258,40 @@ def leaves_along(pts, start, step, scale, k0, t0, t1, center=(500, -190), alt_ev
     return out, k
 
 def tree_svg():
-    trunk_b = [((222, 14), (214, -40), (200, -95), (212, -150)),
-               ((212, -150), (222, -200), (205, -262), (262, -300)),
-               ((262, -300), (360, -352), (620, -356), (720, -312)),
-               ((720, -312), (775, -288), (800, -250), (772, -222))]
-    vine_b = [((214, -170), (300, -188), (380, -158), (470, -172)),
-              ((470, -172), (560, -186), (650, -158), (738, -176)),
-              ((738, -176), (775, -183), (792, -200), (782, -214))]
-    twig_b = [((206, -70), (190, -82), (175, -96), (160, -104))]
-    twig2_b = [((490, -339), (488, -355), (480, -370), (468, -380))]
-    trunk, tp = multi_ribbon(trunk_b, 30, 4)
-    vine, vp = multi_ribbon(vine_b, 8, 2.5)
-    twig, wp = multi_ribbon(twig_b, 6, 1.5)
-    twig2, w2p = multi_ribbon(twig2_b, 5, 1.5)
-    # leaves (staggered pop-in as the branch grows)
-    lv, k = leaves_along(tp, .26, .032, 1.3, 0, 1.6, 3.2)
-    l2, k = leaves_along(vp, .05, .06, .72, k, 2.2, 3.4, alt_every=2, inner_scale=1)
-    l3 = [leaf_at(160, -104, -150, .8, k, 1.8), leaf_at(160, -104, -200, .7, k + 1, 1.9),
-          leaf_at(468, -380, -120, .8, k + 2, 2.6), leaf_at(468, -380, -60, .75, k + 3, 2.7)]
-    # leafy clusters at the branch tips
-    tip = tp[-1]; vt = vp[-1]
-    cl = [leaf_at(tip[0], tip[1], a, s, k + 4 + j, 3.1 + j * .06) for j, (a, s) in enumerate([(30, 1.1), (75, 1.2), (120, 1), (160, .9), (-10, .9)])]
-    cl += [leaf_at(vt[0], vt[1], a, .6, k + 10 + j, 3.3) for j, a in enumerate([-120, -70, -20])]
-    berries = "".join(f'<circle class="berry" cx="{x}" cy="{y}" r="5" style="--d:{d}s"/>' for x, y, d in [(330, -340, 3.0), (640, -347, 3.2), (790, -238, 3.4), (186, -238, 2.8)])
-    grow = ('<mask id="treegrow" maskUnits="userSpaceOnUse" x="0" y="-420" width="1000" height="460">'
-            f'<path d="{centerline(trunk_b)}" stroke="#fff" stroke-width="80" fill="none" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0">'
-            '<animate attributeName="stroke-dashoffset" values="1;1;0" keyTimes="0;.2;1" dur="3s" fill="freeze"/></path>'
-            f'<path d="{centerline(vine_b)} {centerline(twig_b)} {centerline(twig2_b)}" stroke="#fff" stroke-width="40" fill="none" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0">'
-            '<animate attributeName="stroke-dashoffset" values="1;1;0" keyTimes="0;.55;1" dur="3.4s" fill="freeze"/></path></mask>')
-    bark = '<linearGradient id="bark" x1="0" y1="20" x2="0" y2="-360" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5c3a22"/><stop offset="1" stop-color="#7d5536"/></linearGradient>'
-    svg = (f'<g class="tree"><g fill="url(#bark)" mask="url(#treegrow)">{trunk}{vine}{twig}{twig2}</g>'
-           f'{"".join(lv + l2 + l3 + cl)}{berries}</g>')
-    return svg, [bark, grow]
+    # trunk continues the taproot (x=500) straight up behind "Roots", then forks into two limbs
+    trunk_b = [((500, 16), (500, -40), (500, -100), (500, -158))]
+    left_b = [((500, -158), (450, -182), (310, -168), (245, -200)),
+              ((245, -200), (198, -228), (205, -300), (272, -332)),
+              ((272, -332), (340, -362), (430, -362), (484, -352))]
+    right_b = [((1000 - a[0], a[1]), (1000 - b[0], b[1]), (1000 - c[0], c[1]), (1000 - d[0], d[1])) for a, b, c, d in left_b]
+    twigs = [[((238, -206), (215, -212), (192, -222), (172, -238))],
+             [((762, -206), (785, -212), (808, -222), (828, -238))],
+             [((500, -362), (498, -378), (494, -392), (488, -404))]]
+    trunk, _ = multi_ribbon(trunk_b, 34, 26)
+    lft, lp = multi_ribbon(left_b, 20, 5)
+    rgt, rp = multi_ribbon(right_b, 20, 5)
+    tw = [multi_ribbon(t, 6, 1.5) for t in twigs]
+    ctr = (500, -250)
+    la, k = leaves_along(lp, .16, .042, 1.2, 0, 1.9, 3.3, center=ctr, inner_scale=.55)
+    ra, k = leaves_along(rp, .16, .042, 1.2, k, 1.9, 3.3, center=ctr, inner_scale=.55)
+    tips = [leaf_at(172, -238, a, .8, k + j, 2.3) for j, a in enumerate([-150, -200])]
+    tips += [leaf_at(828, -238, a, .8, k + 2 + j, 2.3) for j, a in enumerate([-30, 20])]
+    tips += [leaf_at(488, -404, a, .85, k + 4 + j, 3.0) for j, a in enumerate([-130, -50])]
+    # leafy crown where the two limbs meet
+    crown = [leaf_at(492 + dx, -352 + dy, a, s, k + 6 + j, 3.1 + j * .05)
+             for j, (dx, dy, a, s) in enumerate([(-4, 0, -160, 1.1), (16, 0, -20, 1.1), (4, -4, -95, 1.2), (0, 2, -125, .9), (12, 2, -60, .9), (6, 4, 150, .8), (6, 4, 30, .8)])]
+    berries = "".join(f'<circle class="berry" cx="{x}" cy="{y}" r="5" style="--d:{d}s"/>'
+                      for x, y, d in [(330, -352, 3.0), (670, -352, 3.1), (214, -262, 2.8), (786, -262, 2.9), (500, -370, 3.3)])
+    lim = centerline(left_b) + " " + centerline(right_b) + " " + " ".join(centerline(t) for t in twigs)
+    grow = ('<mask id="treegrow" maskUnits="userSpaceOnUse" x="0" y="-440" width="1000" height="480">'
+            f'<path d="{centerline(trunk_b)}" stroke="#fff" stroke-width="80" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0">'
+            '<animate attributeName="stroke-dashoffset" values="1;1;0" keyTimes="0;.15;1" dur="1.4s" fill="freeze"/></path>'
+            f'<path d="{lim}" stroke="#fff" stroke-width="60" fill="none" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0">'
+            '<animate attributeName="stroke-dashoffset" values="1;1;0" keyTimes="0;.4;1" dur="3.2s" fill="freeze"/></path></mask>')
+    bark = '<linearGradient id="bark" x1="0" y1="20" x2="0" y2="-380" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5c3a22"/><stop offset="1" stop-color="#7d5536"/></linearGradient>'
+    wood = f'<g class="tree" fill="url(#bark)" mask="url(#treegrow)">{trunk}{lft}{rgt}{"".join(t[0] for t in tw)}</g>'
+    foliage = f'<g class="foliage">{"".join(la + ra + tips + crown)}{berries}</g>'
+    return wood, foliage, [bark, grow]
 
 
 # ================= HOME =================
