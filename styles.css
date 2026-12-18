@@ -380,3 +380,23 @@ h3 { font-weight: 600; }
 .toc::before { border-radius: 28px 28px 0 0; }
 @media (max-width: 860px) { .quote-panel { border-radius: 28px 28px 0 0; } .origin-text { border-radius: 0 0 28px 28px; } }
 .home-hero .tagline { margin-top: 44px; }
+
+/* ---------- Home scene illustration ---------- */
+.hiw { display: grid; grid-template-columns: 1.35fr 1fr; gap: 26px; align-items: center; }
+@media (max-width: 900px) { .hiw { grid-template-columns: 1fr; } }
+.hiw-facts { grid-template-columns: repeat(2, 1fr) !important; }
+.scene-card { margin: 0; background: var(--paper); border-radius: 26px; overflow: hidden; box-shadow: var(--shadow); }
+.scene-card svg { display: block; width: 100%; height: auto; }
+.scene-card figcaption { padding: 14px 20px 16px; color: var(--muted); font-size: .95rem; }
+.scene-card figcaption b { font-family: var(--serif); font-size: 1.2rem; color: var(--ink); margin-right: 4px; }
+.home-scene .hs-lantern { transform-origin: 0 0; animation: sway var(--sd, 3.6s) ease-in-out infinite alternate; }
+.home-scene .hs-glow { animation: flicker 2.6s ease-in-out infinite; }
+.home-scene .hs-bulb { animation: twinkle var(--tw, 2s) ease-in-out var(--td, 0s) infinite alternate; }
+@keyframes twinkle { from { opacity: .45; } to { opacity: 1; } }
+.home-scene .hs-steam { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; opacity: 0; animation: steam 2.8s ease-out var(--sd, 0s) infinite; }
+@keyframes steam { 0% { opacity: 0; transform: translateY(6px); } 30% { opacity: .7; } 100% { opacity: 0; transform: translateY(-26px); } }
+.home-scene .hs-note { font-size: 22px; fill: #5c4a36; opacity: 0; animation: note 3.9s ease-out var(--nd, 0s) infinite; }
+@keyframes note { 0% { opacity: 0; transform: translate(0, 0); } 20% { opacity: .9; } 100% { opacity: 0; transform: translate(18px, -60px); } }
+/* ivy ring around the cycle */
+.cycle .ring { inset: 6% 20%; }
+.cycle .ring svg { animation: spin 90s linear infinite; overflow: visible; }

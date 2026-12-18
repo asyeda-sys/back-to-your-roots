@@ -85,7 +85,7 @@ def page(fname, title, desc, body, theme="", eyebrow=None, lede=None, tldr=None,
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=12">
+<link rel="stylesheet" href="styles.css?v=13">
 </head>
 <body class="{theme}">
 {GLOBAL_DEFS}
@@ -127,7 +127,7 @@ def page(fname, title, desc, body, theme="", eyebrow=None, lede=None, tldr=None,
 FLAGS = [("cn", "China", 60, 190), ("in", "India", 175, 290), ("gb", "UK", 290, 215),
          ("ph", "Philippines", 400, 320), ("sy", "Syria", 500, 245), ("vn", "Vietnam", 600, 320),
          ("it", "Italy", 710, 215), ("nz", "New Zealand", 825, 290), ("za", "South Africa", 940, 190)]
-R = 36
+R = 27
 
 def bez(p0, p1, p2, p3, t):
     u = 1 - t
@@ -334,7 +334,7 @@ def corner_vine():
     _CORNER = (f'<svg class="corner-vine" viewBox="0 0 {S} {S}" aria-hidden="true"><g fill="url(#stemc)">{stem}</g>{"".join(leaves)}</svg>')
     return _CORNER
 
-VINED = ("origin-card", "cond c", "toc", "nutshell", "callout")
+VINED = ("origin-card", "toc", "nutshell", "callout")
 def add_vines(html):
     import re
     def rep(m):
@@ -466,6 +466,144 @@ def vine_svg():
 
 
 # ================= HOME =================
+def home_scene():
+    """Illustrated community room decorated to feel like home (animated SVG)."""
+    W, H = 1000, 540
+    # string lights along a sagging wire
+    bulbs = []
+    for i in range(1, 20):
+        x = i * 50
+        y = 26 + 34 * math.sin(math.pi * (x / W))
+        bulbs.append(f'<circle class="hs-bulb" cx="{x}" cy="{y + 8:.0f}" r="5.5" fill="#f4cf7a" style="--tw:{1.6 + (i % 4) * .5:.1f}s;--td:-{(i % 5) * .4:.1f}s"/>'
+                     f'<rect x="{x - 2.5}" y="{y - 1:.0f}" width="5" height="5" fill="#5c4a36"/>')
+    wire = "M0 26 " + " ".join(f"L{x} {26 + 34 * math.sin(math.pi * x / W):.1f}" for x in range(0, W + 1, 25))
+
+    def lantern(x, top, s, sd):
+        return (f'<g transform="translate({x} {top}) scale({s})"><g class="hs-lantern" style="--sd:{sd}s">'
+                '<line x1="0" y1="0" x2="0" y2="38" stroke="#6b4a2e" stroke-width="1.5"/>'
+                '<circle class="hs-glow" cx="0" cy="88" r="42" fill="url(#hs-glow)"/>'
+                '<g stroke="#a7823f" stroke-width="2" stroke-linejoin="round">'
+                '<circle cx="0" cy="41" r="3.5" fill="none"/><path d="M-12 60 L0 45 L12 60Z" fill="#b48a43"/>'
+                '<rect x="-15" y="60" width="30" height="6" fill="#b48a43"/>'
+                '<path d="M-15 66 L15 66 L19 104 L-19 104Z" fill="#f2c96b" fill-opacity=".55"/>'
+                '<path d="M-7 66 L-9 104M0 66V104M7 66 L9 104M-17 85H17" fill="none"/>'
+                '<rect x="-19" y="104" width="38" height="6" fill="#b48a43"/><path d="M-16 110 L16 110 L0 130Z" fill="#b48a43"/>'
+                '</g></g></g>')
+
+    # bookshelf books
+    books, bx = [], 782
+    cols = ["#6b4a2e", "#4e6e3f", "#8a6a3a", "#33502e", "#7a4a2c", "#a68a5b", "#5c4a36"]
+    for j, (w, h) in enumerate([(14, 52), (18, 58), (12, 46), (16, 56), (20, 50), (13, 54), (17, 48), (15, 57)]):
+        books.append(f'<rect x="{bx}" y="{262 - h}" width="{w}" height="{h}" rx="2" fill="{cols[j % len(cols)]}"/>')
+        bx += w + 3
+    bx = 782
+    for j, (w, h) in enumerate([(16, 50), (14, 44), (22, 54)]):
+        books.append(f'<rect x="{bx}" y="{340 - h}" width="{w}" height="{h}" rx="2" fill="{cols[(j + 3) % len(cols)]}"/>')
+        bx += w + 3
+    # trailing ivy from the top shelf
+    ivy_trail, k = [], 0
+    for side_x, length in ((930, 150), (948, 105)):
+        pts = [(side_x + 6 * math.sin(t / 18), 178 + t) for t in range(0, length + 1, 6)]
+        ivy_trail.append('<path d="M' + " L".join(f"{x:.1f} {y:.1f}" for x, y in pts) + '" stroke="#55623a" stroke-width="2" fill="none"/>')
+        for t in range(14, length + 1, 22):
+            x, y = side_x + 6 * math.sin(t / 18), 178 + t
+            ivy_trail.append(ivy(x, y, 150 if k % 2 else -150, .42, k, 0, cls="leaf-s")); k += 1
+    # music notes from the radio
+    notes = "".join(f'<text class="hs-note" x="{836 + i * 14}" y="128" style="--nd:{i * 1.3:.1f}s">{c}</text>' for i, c in enumerate("♪♫♪"))
+    # steam from the teapot
+    steam = "".join(f'<path class="hs-steam" style="--sd:{i * .9:.1f}s" d="M{512 + i * 7} 366 q-7 -12 0 -24 q7 -12 0 -24" />' for i in range(3))
+    # plate of ma'amoul
+    cookies = "".join(f'<g transform="translate({x} {y})"><ellipse rx="9" ry="5.5" fill="#d9b779"/><path d="M-5 -1 L5 -1 M-3 -3 L3 -3 M-4 1 L4 1" stroke="#b28a4e" stroke-width="1"/></g>'
+                      for x, y in [(594, 391), (612, 389), (603, 383), (586, 384)])
+    # family photos in frames
+    frames = "".join([
+        '<g><rect x="318" y="112" width="74" height="58" fill="#6b4a2e"/><rect x="324" y="118" width="62" height="46" fill="#dfe8d2"/>'
+        '<path d="M324 164 L346 140 L362 154 L374 144 L386 158 V164Z" fill="#6f8f4e"/><circle cx="374" cy="130" r="6" fill="#f2c96b"/></g>',
+        '<g><rect x="408" y="96" width="58" height="76" rx="29" fill="#8a6a3a"/><rect x="414" y="102" width="46" height="64" rx="23" fill="#efe2cf"/>'
+        '<circle cx="437" cy="125" r="10" fill="#7a5a3c"/><path d="M419 166 C421 146 453 146 455 166Z" fill="#5c4a36"/></g>',
+        '<g><rect x="482" y="118" width="80" height="56" fill="#5c4a36"/><rect x="488" y="124" width="68" height="44" fill="#e8dcc4"/>'
+        '<circle cx="508" cy="143" r="7" fill="#7a5a3c"/><circle cx="532" cy="141" r="7" fill="#6b4a2e"/>'
+        '<path d="M496 168 C498 152 518 152 520 168Z M520 168 C522 151 544 151 546 168Z" fill="#4e6e3f"/></g>',
+    ])
+    tatreez = ('<g><line x1="590" y1="92" x2="712" y2="92" stroke="#6b4a2e" stroke-width="4" stroke-linecap="round"/>'
+               '<rect x="598" y="94" width="106" height="150" fill="#f6efe0" stroke="#d8c9a8"/>'
+               '<rect x="598" y="94" width="106" height="150" fill="url(#hs-tatreez)"/>'
+               '<rect x="606" y="102" width="90" height="134" fill="none" stroke="#7a2e22" stroke-width="2" stroke-dasharray="4 3"/>'
+               + "".join(f'<line x1="{x}" y1="244" x2="{x}" y2="256" stroke="#b28a4e" stroke-width="1.5"/>' for x in range(602, 704, 6)) + '</g>')
+    svg = f'''<svg class="home-scene" viewBox="0 0 {W} {H}" role="img" aria-label="Illustration: a community centre room decorated to feel like home, with lanterns, string lights, family photos, an embroidered wall hanging, a patterned rug, a sofa with embroidered cushions, tea and ma'amoul on a low table, a bookshelf with a radio playing music, and trailing ivy.">
+<defs>
+  <linearGradient id="hs-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe5d0"/><stop offset="1" stop-color="#e6d6b8"/></linearGradient>
+  <linearGradient id="hs-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8c623f"/><stop offset="1" stop-color="#6b4a2e"/></linearGradient>
+  <linearGradient id="hs-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9dcd6"/><stop offset=".7" stop-color="#efe1c3"/><stop offset="1" stop-color="#f2d29b"/></linearGradient>
+  <radialGradient id="hs-glow"><stop offset="0" stop-color="#ffd98a" stop-opacity=".85"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
+  <radialGradient id="hs-warm" cx=".5" cy=".25" r=".8"><stop offset="0" stop-color="#ffe2a6" stop-opacity=".35"/><stop offset="1" stop-color="#ffe2a6" stop-opacity="0"/></radialGradient>
+  <pattern id="hs-kilim" width="44" height="22" patternUnits="userSpaceOnUse">
+    <rect width="44" height="22" fill="#8a3f2a"/><path d="M0 11 L11 0 L22 11 L11 22Z" fill="#c9a15b"/><path d="M22 11 L33 0 L44 11 L33 22Z" fill="#33502e"/>
+    <path d="M6 11 L11 6 L16 11 L11 16Z M28 11 L33 6 L38 11 L33 16Z" fill="#f1e4c6"/></pattern>
+  <pattern id="hs-cushion" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#a86a3a"/><path d="M7 1 L13 7 L7 13 L1 7Z" fill="#e7c98b"/><circle cx="7" cy="7" r="1.6" fill="#5c2f20"/></pattern>
+  <pattern id="hs-cushion2" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#4e6e3f"/><path d="M0 6 H12 M6 0 V12" stroke="#d9c48f" stroke-width="1.4"/></pattern>
+  <pattern id="hs-tatreez" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M4 4 L10 10 M10 4 L4 10" stroke="#8b2f24" stroke-width="1.6"/><path d="M7 0 V2 M7 12 V14 M0 7 H2 M12 7 H14" stroke="#33502e" stroke-width="1.4"/></pattern>
+</defs>
+<rect width="{W}" height="390" fill="url(#hs-wall)"/>
+<rect width="{W}" height="390" fill="url(#hs-warm)"/>
+<!-- wainscot -->
+<rect x="0" y="318" width="{W}" height="72" fill="#c8a77a"/><rect x="0" y="314" width="{W}" height="6" fill="#8c623f"/>
+{"".join(f'<rect x="{x}" y="328" width="76" height="52" rx="3" fill="none" stroke="#b08d5f" stroke-width="2"/>' for x in range(14, W, 92))}
+<!-- floor -->
+<rect x="0" y="390" width="{W}" height="{H - 390}" fill="url(#hs-floor)"/>
+{"".join(f'<line x1="0" y1="{y}" x2="{W}" y2="{y}" stroke="#5e4029" stroke-width="1.2" opacity=".55"/>' for y in (412, 440, 474, 512))}
+<!-- arched window -->
+<path d="M86 300 V172 Q86 88 172 88 Q258 88 258 172 V300Z" fill="url(#hs-sky)" stroke="#6b4a2e" stroke-width="9"/>
+<path d="M172 92 V300 M90 200 H254" stroke="#6b4a2e" stroke-width="5"/>
+<path d="M100 300 Q140 255 172 270 Q210 248 246 300Z" fill="#9db58a" opacity=".7"/>
+<rect x="74" y="298" width="196" height="12" rx="3" fill="#8c623f"/>
+<!-- potted plant on sill -->
+<path d="M150 298 L156 270 L188 270 L194 298Z" fill="#a8603a"/>
+{ivy(160, 272, -35, .55, 1, 0, cls="leaf-s")}{ivy(172, 270, 0, .62, 2, 0, cls="leaf-s")}{ivy(184, 272, 35, .55, 3, 0, cls="leaf-s")}
+<!-- photos + embroidered hanging -->
+{frames}{tatreez}
+<!-- bookshelf -->
+<rect x="770" y="170" width="190" height="220" fill="#7a5233"/><rect x="778" y="178" width="174" height="84" fill="#5c3d26"/><rect x="778" y="270" width="174" height="70" fill="#5c3d26"/>
+<rect x="770" y="262" width="190" height="8" fill="#8c623f"/><rect x="770" y="340" width="190" height="8" fill="#8c623f"/>
+{"".join(books)}
+<!-- radio on top -->
+<rect x="814" y="132" width="70" height="40" rx="8" fill="#a68a5b" stroke="#6b4a2e" stroke-width="2"/><circle cx="834" cy="152" r="11" fill="#5c4a36"/>
+<circle cx="834" cy="152" r="5" fill="#8a6a3a"/><rect x="852" y="144" width="24" height="4" rx="2" fill="#5c4a36"/><rect x="852" y="154" width="24" height="4" rx="2" fill="#5c4a36"/>
+<line x1="874" y1="132" x2="896" y2="100" stroke="#5c4a36" stroke-width="2"/>
+{notes}
+{"".join(ivy_trail)}
+<!-- string lights + lanterns -->
+<path d="{wire}" stroke="#5c4a36" stroke-width="1.5" fill="none"/>{"".join(bulbs)}
+{lantern(300, 0, 1.05, 3.6)}{lantern(700, 0, .9, 4.2)}
+<!-- rug -->
+<path d="M300 430 L720 430 L790 522 L230 522Z" fill="url(#hs-kilim)"/>
+<path d="M300 430 L720 430 L790 522 L230 522Z" fill="none" stroke="#f1e4c6" stroke-width="5"/>
+<path d="M312 440 L708 440 L768 514 L252 514Z" fill="none" stroke="#33502e" stroke-width="3"/>
+{"".join(f'<line x1="{x}" y1="522" x2="{x + (x - 510) * .02:.0f}" y2="532" stroke="#e9dcbf" stroke-width="2"/>' for x in range(236, 790, 12))}
+<!-- sofa -->
+<rect x="300" y="290" width="250" height="70" rx="22" fill="#5e7442"/>
+<rect x="286" y="330" width="278" height="62" rx="18" fill="#6c844e"/>
+<rect x="272" y="318" width="40" height="80" rx="16" fill="#55693b"/><rect x="538" y="318" width="40" height="80" rx="16" fill="#55693b"/>
+<rect x="296" y="392" width="10" height="16" fill="#5c3d26"/><rect x="546" y="392" width="10" height="16" fill="#5c3d26"/>
+<rect x="320" y="300" width="70" height="52" rx="10" fill="url(#hs-cushion)" transform="rotate(-6 355 326)"/>
+<rect x="462" y="300" width="66" height="50" rx="10" fill="url(#hs-cushion2)" transform="rotate(5 495 325)"/>
+<!-- armchair -->
+<rect x="626" y="300" width="108" height="66" rx="20" fill="#8c623f"/><rect x="616" y="344" width="128" height="50" rx="16" fill="#9a6e45"/>
+<rect x="606" y="330" width="28" height="70" rx="12" fill="#7a5233"/><rect x="726" y="330" width="28" height="70" rx="12" fill="#7a5233"/>
+<path d="M640 300 Q680 286 720 300 L716 330 Q680 322 644 330Z" fill="#e9dcbf" opacity=".9"/>
+<path d="M650 306 L710 306 M654 314 L706 314 M658 322 L702 322" stroke="#8b2f24" stroke-width="1.2" stroke-dasharray="3 2"/>
+<!-- low table with tea -->
+<rect x="440" y="402" width="200" height="12" rx="5" fill="#6b4a2e"/><rect x="452" y="414" width="10" height="26" fill="#5c3d26"/><rect x="618" y="414" width="10" height="26" fill="#5c3d26"/>
+<g transform="translate(500 360)"><path d="M-4 42 C-22 40 -20 12 -6 6 L-6 -2 L10 -2 L10 6 C24 12 26 40 8 42Z" fill="#b48a43" stroke="#7d5a2a" stroke-width="1.5"/>
+  <path d="M10 14 C24 10 28 2 34 -4" stroke="#b48a43" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M-12 14 C-26 18 -24 34 -12 34" stroke="#7d5a2a" stroke-width="3" fill="none"/>
+  <path d="M-8 -2 L2 -14 L12 -2Z" fill="#b48a43" stroke="#7d5a2a" stroke-width="1.5"/></g>
+{steam}
+{"".join(f'<g transform="translate({x} 386)"><path d="M-6 0 L6 0 L4 16 L-4 16Z" fill="#f6e7c8" fill-opacity=".85" stroke="#b48a43" stroke-width="1.2"/><path d="M-5 6 H5" stroke="#9a4a26" stroke-width="5" opacity=".75"/></g>' for x in (550, 568))}
+<ellipse cx="600" cy="394" rx="26" ry="7" fill="#efe2cf" stroke="#b48a43" stroke-width="1.5"/>{cookies}
+</svg>'''
+    return svg
+
+
 def cal_day(short, key, events, rest=False):
     c = f' style="{cv(key)}"' if key else ""
     return f'''<div class="day{' rest' if rest else ''}"{c}><div class="dh">{short}<span class="now">Today</span></div><div class="db">{events}</div></div>'''
@@ -484,7 +622,7 @@ calendar = '<div class="cal">' + "".join([
     cal_day("Wed", "wed", ev("wed", "10:00–12:00", "laptop", "Digital Doorways", ["Live demo", "Hands-on mission", "Take-home step card"], "wednesday.html")),
     cal_day("Thu", "bud", BUDDY(["Did Wednesday’s task work at home?", "Friday reminder"])),
     cal_day("Fri", "fri", ev("fri", "10:00–12:30", "bowl", "Back to Your Roots", ["Cook, craft, tell stories or watch a film", "Led by participants"], "friday.html")),
-    cal_day("Sat", None, '<div class="ev"><div class="t">Free</div><h3>' + ico("moon") + 'Rest &amp; family</h3><ul><li>Time with family and new friends</li></ul></div>', rest=True),
+    cal_day("Sat", None, '<div class="ev"><h3>' + ico("moon") + 'Rest</h3></div>', rest=True),
     cal_day("Sun", "bud", BUDDY(["Weekend check-in", "See you Monday?"])),
 ]) + '</div>'
 
@@ -494,9 +632,30 @@ CONDS = [
     ("lock", "Digital-by-default", "Services moved online, leaving many locked out."),
     ("hourglass", "Ageism", "Exclusion from others, and self-doubt from within."),
 ]
+def ivy_ring():
+    C, Rr, n = 500, 440, 240
+    pts = []
+    for i in range(n + 1):
+        t = 2 * math.pi * i / n
+        r = Rr + 7 * math.sin(t * 9)
+        x, y = C + r * math.cos(t), C + r * math.sin(t)
+        dx, dy = -math.sin(t), math.cos(t)
+        pts.append((x, y, dx, dy))
+    stem = strip(pts, lambda i: 7 + 2.5 * math.sin(i / n * 2 * math.pi * 4), 0, n)
+    pts2 = [(C + (Rr + 7 * math.sin(2 * math.pi * i / n * 9 + 2.4)) * math.cos(2 * math.pi * i / n), C + (Rr + 7 * math.sin(2 * math.pi * i / n * 9 + 2.4)) * math.sin(2 * math.pi * i / n), -math.sin(2 * math.pi * i / n), math.cos(2 * math.pi * i / n)) for i in range(n + 1)]
+    stem2 = strip(pts2, lambda i: 4, 0, n)
+    leaves = []
+    for k in range(34):
+        t = 2 * math.pi * (k + .3) / 34
+        out = 1 if k % 2 else -1
+        x, y = C + (Rr + out * 4) * math.cos(t), C + (Rr + out * 4) * math.sin(t)
+        rot = math.degrees(t) + 90 + (90 if out > 0 else -90) * .75 + (0 if out > 0 else 180)
+        leaves.append(ivy(x, y, rot, 1.25 + (k % 3) * .18, k, 0, cls="leaf-s"))
+    return (f'<svg viewBox="0 0 1000 1000"><g fill="url(#stemc)">{stem}{stem2}</g>{"".join(leaves)}</svg>')
+
 def cycle():
     cards = "".join(f'''<div class="cond c{i+1} reveal"><span class="num">{i+1}</span>{ico(ic, "ico ico-l")}<h3>{h}</h3><p>{t}</p></div>''' for i, (ic, h, t) in enumerate(CONDS))
-    ring = '<div class="ring" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="var(--plum-soft)" stroke-width="2.5" stroke-dasharray="5 4"/><path d="M50 4 l4 -3 M50 4 l4 3" stroke="var(--plum)" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M50 96 l-4 -3 M50 96 l-4 3" stroke="var(--plum)" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div>'
+    ring = '<div class="ring" aria-hidden="true">' + ivy_ring() + '</div>'
     center = f'<div class="center">{ico("cycle")}<div class="big">The vicious cycle</div><div class="small muted">each one feeds the next</div></div>'
     return f'<div class="cycle">{ring}{cards}{center}</div>'
 
@@ -574,14 +733,15 @@ body=f'''
 <section><div class="wrap">
   <div class="center"><span class="kicker" style="{kick('bud')}">The program</span><h2>How it works</h2>
   <p class="sub">A small group of people who share your language and culture, meeting in a space that feels like home.</p></div>
-  <div class="facts reveal">
+  <div class="hiw"><figure class="scene-card reveal">{home_scene()}<figcaption><b>A glimpse of home.</b> Sessions run in local community centres dressed with familiar décor, music and food.</figcaption></figure>
+  <div class="facts hiw-facts reveal">
     <a class="fact" href="people.html#cohorts" style="{cv('bud')};text-decoration:none">{ico('users')}<strong>12–20</strong><span>people per group</span></a>
     <a class="fact" href="people.html#cohorts" style="{cv('mon')};text-decoration:none">{ico('globe')}<strong>Same</strong><span>language &amp; culture</span></a>
     <a class="fact" href="#week" style="{cv('wed')};text-decoration:none">{ico('calendar')}<strong>3×</strong><span>sessions a week</span></a>
     <a class="fact" href="people.html#facilitators" style="{cv('fri')};text-decoration:none">{ico('chat')}<strong>1</strong><span>bilingual peer leader</span></a>
     <a class="fact" href="people.html#buddies" style="{cv('bud')};text-decoration:none">{ico('phone')}<strong>1:1</strong><span>senior buddy each</span></a>
     <a class="fact" href="people.html#spaces" style="{cv('plum')};text-decoration:none">{ico('home')}<strong>Home</strong><span>familiar food, music, décor</span></a>
-  </div>
+  </div></div>
 </div></section>
 
 <section id="week" class="band"><div class="wrap">
@@ -867,6 +1027,7 @@ body=f'''
 <section id="spaces" class="band"><div class="wrap">
   <span class="kicker" style="{kick('plum')}">{ico('home')} Spaces</span><h2>A glimpse of home</h2>
   <p class="sub">Local community centres, set up to feel familiar so people relax and open up.</p>
+  <figure class="scene-card reveal" style="margin-bottom:22px">{home_scene()}</figure>
   <div class="grid g3">
     <div class="tile reveal" style="--c:var(--plum)"><span class="em">🖼️</span><h3>Nostalgic décor</h3><p>Photos, textiles, objects from home</p></div>
     <div class="tile reveal" style="--c:var(--plum)"><span class="em">🎶</span><h3>Familiar music</h3><p>Playing as people arrive</p></div>
