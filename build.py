@@ -1061,7 +1061,6 @@ tldr=[("users", "Cohorts", "12–20 people, same language &amp; culture"), ("cha
 body=f'''
 <section id="cohorts"><div class="wrap grid g2" style="align-items:center">
   <div class="reveal"><span class="kicker">{ico('users')} Cohorts</span><h2>Grouped by what you share</h2>
-    <p class="sub" style="margin-bottom:14px">Nobody has to struggle to be understood.</p>
     <div class="pills"><span class="pill">🗣️ Language</span><span class="pill">💬 Dialect</span><span class="pill">📍 Suburb</span><span class="pill">🚌 Transport</span><span class="pill">🎨 Interests</span></div>
     <p class="small muted" style="margin-top:14px">An <a href="ai.html#matching">AI tool</a> suggests groups; a person checks every match.</p></div>
   <div class="facts reveal">
