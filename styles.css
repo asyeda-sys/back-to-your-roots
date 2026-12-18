@@ -425,4 +425,4 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .lanterns .ln .glow { animation: flicker 2.8s ease-in-out infinite; }
 .home-hero .wrap, .hero .wrap { position: relative; z-index: 1; }
 @media (max-width: 900px) { .lanterns .ln.o { display: none; } .lanterns .ln { width: 40px; } }
-@media (max-width: 560px) { .lanterns .ln.m { display: none; } }
+@media (max-width: 560px) { .lanterns .ln { width: 30px; } }
