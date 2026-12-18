@@ -658,7 +658,7 @@ calendar = '<div class="cal">' + "".join([
     cal_day("Sun", "bud", BUDDY(["Weekend check-in", "See you Monday?"])),
 ]) + '</div>'
 
-CM_COLORS = {"mig": "#a8762e", "age": "#6b4a32", "feed": "#7f9c6a", "cyc": "#7a4a2c", "out": "#b39462", "prog": "#3f5a34"}
+CM_COLORS = {"mig": "#a8762e", "age": "#6b4a32", "feed": "#7f9c6a", "cyc": "#7a4a2c", "out": "#b39462", "prog": "#e8a90c"}
 CM_LEGEND = [("mig", "Migration causes"), ("age", "Ageism causes"), ("feed", "Feeds isolation &amp; loneliness"),
              ("cyc", "The vicious cycle"), ("out", "Leads to"), ("prog", "Program breaks the cycle")]
 
