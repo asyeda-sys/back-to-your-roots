@@ -71,9 +71,9 @@ def page(fname, title, desc, body, theme="", eyebrow=None, lede=None, tldr=None,
   <span class="kicker">{eyebrow}</span>
   <h1>{title}</h1>
   <p class="lede">{lede}</p>
-  {nutshell(tldr) if tldr else ""}
+  {add_vines(nutshell(tldr)) if tldr else ""}
 </div></header>'''
-    body = body.replace('\n<section class="band', '\n' + vine_divider() + '\n<section class="band')
+    body = add_vines(body)
     full_title = "Back to Your Roots" if home else f"{title} · Back to Your Roots"
     html = f'''<!DOCTYPE html>
 <html lang="en">
@@ -85,7 +85,7 @@ def page(fname, title, desc, body, theme="", eyebrow=None, lede=None, tldr=None,
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=11">
 </head>
 <body class="{theme}">
 {GLOBAL_DEFS}
@@ -104,7 +104,6 @@ def page(fname, title, desc, body, theme="", eyebrow=None, lede=None, tldr=None,
 {body}
 {pager}
 </main>
-{vine_divider()}
 <footer class="site-footer"><div class="wrap">
   <strong>Back to Your Roots</strong> · a peer-led program to reduce loneliness among older immigrant adults in Australia.
   <ul>{"".join(f'<li><a href="{h}">{t}</a></li>' for h, t, _ in NAV)}</ul>
@@ -309,6 +308,41 @@ def ivy(x, y, ang, s, k, delay, cls="leaf"):
             f'<path d="{IVY}" fill="url(#sheen)"/>'
             f'<path d="{VEINS}" stroke="#e6edd2" stroke-width=".75" fill="none" opacity=".5" stroke-linecap="round"/></g></g>')
 
+_CORNER = None
+def corner_vine():
+    """Ivy creeping around a rounded top-right corner (rotate 180deg for bottom-left)."""
+    global _CORNER
+    if _CORNER: return _CORNER
+    S, o, Rr = 190, 14, 22
+    cx, cy = S - o - Rr, o + Rr
+    K = [(8, o + 1), (46, o - 1.5), (88, o + 1.2), (cx - 12, o - .5), (cx, o)]
+    K += [(cx + Rr * math.cos(a), cy - Rr * math.sin(a)) for a in (math.radians(60), math.radians(30))]
+    K += [(S - o, cy), (S - o + .5, cy + 12), (S - o - 1.5, cy + 50), (S - o + 1.2, cy + 92), (S - o, S - 6)]
+    bz = catmull(K); n = 14
+    pts = path_samples(bz, n); N = len(pts) - 1
+    stem = strip(pts, lambda i: 4.6 - 3 * abs(i - N / 2) / (N / 2), 0, N)
+    leaves, k = [], 0
+    for idx in range(3, N - 2, 8):
+        x, y, dx, dy = pts[idx]
+        a = math.degrees(math.atan2(dy, dx))
+        side = 1 if k % 2 else -1
+        leaves.append(ivy(x, y, a + 90 + side * 60 + (180 if side < 0 else 0), .5 + (k % 3) * .07, k, 0, cls="leaf-s")); k += 1
+    end = pts[N]
+    leaves.append(ivy(end[0], end[1], 170, .55, k, 0, cls="leaf-s"))
+    start = pts[0]
+    leaves.append(ivy(start[0], start[1], -100, .55, k + 1, 0, cls="leaf-s"))
+    _CORNER = (f'<svg class="corner-vine" viewBox="0 0 {S} {S}" aria-hidden="true"><g fill="url(#stemc)">{stem}</g>{"".join(leaves)}</svg>')
+    return _CORNER
+
+VINED = ("origin-card", "cond c", "toc", "nutshell", "callout")
+def add_vines(html):
+    import re
+    def rep(m):
+        cv_ = corner_vine()
+        return m.group(0) + f'<span class="vines" aria-hidden="true"><span class="cv tr">{cv_}</span><span class="cv bl">{cv_}</span></span>'
+    pat = r'<div class="(?:' + "|".join(re.escape(v) for v in VINED) + r')[^"]*"[^>]*>'
+    return re.sub(pat, rep, html)
+
 _DIV = None
 def vine_divider():
     """A small static ivy garland used as a section divider."""
@@ -342,7 +376,7 @@ def tendril(x, y, ang, s, delay, turns=2.2):
         th = t * turns * 2 * math.pi
         r = 14 * (1 - t) + 2
         pts.append((t * 18 + r * math.cos(th) - 16, -r * math.sin(th) - t * 6))
-    d = "M0 0 Q-6 -4 " + " ".join(f"L{px:.1f} {py:.1f}" for px, py in pts)
+    d = "M0 0 " + " ".join(f"L{px:.1f} {py:.1f}" for px, py in pts)
     return (f'<g transform="translate({x:.1f} {y:.1f}) rotate({ang:.0f}) scale({s:.2f})">'
             f'<path class="tendril" d="{d}" pathLength="1" style="--d:{delay:.2f}s"/></g>')
 
@@ -522,7 +556,8 @@ body=f'''
     </figure>
     <div class="origin-text">
       <p class="lead">It began in a grocery store in Australia, during Eid.</p>
-      <p>An elderly Syrian couple had lived in Australia for 13 years and still had no one to celebrate with. Their story is common. Growing older <i>and</i> being a minority leaves many migrants isolated, which is linked to stroke, heart disease, cognitive decline and depression.</p>
+      <p>I was studying abroad in Australia when I ran into an elderly Syrian couple at the grocery store during Eid. We got talking, and what the woman told me broke my heart: thirteen years in Australia, and still no one to celebrate with. It also opened my eyes to a problem that is often overlooked.</p>
+      <p style="margin-top:12px">Their story is common. Growing older <i>and</i> being a minority leaves many migrants isolated, which is linked to stroke, heart disease, cognitive decline and depression.</p>
       <svg class="ornament" viewBox="0 0 220 24" aria-hidden="true"><g fill="none" stroke="var(--bud)" stroke-width="1.5"><path d="M0 12H84M136 12H220"/><rect x="100" y="2" width="20" height="20" transform="rotate(45 110 12)"/><rect x="100" y="2" width="20" height="20"/><circle cx="110" cy="12" r="3" fill="var(--bud)"/><circle cx="92" cy="12" r="2"/><circle cx="128" cy="12" r="2"/></g></svg>
       <p class="close">Back to Your Roots was created so that no one has to celebrate alone.</p>
     </div>
