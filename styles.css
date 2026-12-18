@@ -469,5 +469,5 @@ body { background: linear-gradient(180deg, #f8f0dc 0%, #f3ead3 22%, #ece8d2 48%,
 
 /* Title words in flag colours: Philippines red, Vietnam yellow, South Africa blue */
 .hero-svg .t-pre .c-ph { fill: #CE1126; stroke: #CE1126; }
-.hero-svg .t-pre .c-vn { fill: #FFCD00; stroke: #e0a800; }
+.hero-svg .t-pre .c-vn { fill: #FFCD00; stroke: #FFCD00; }
 .hero-svg .t-pre .c-za { fill: #001489; stroke: #001489; }
