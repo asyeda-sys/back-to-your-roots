@@ -86,7 +86,7 @@ def page(fname, title, desc, body, theme="", eyebrow=None, lede=None, tldr=None,
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=39">
+<link rel="stylesheet" href="styles.css?v=40">
 </head>
 <body class="{theme}">
 {GLOBAL_DEFS}{EDGE_DEFS}
@@ -658,7 +658,7 @@ calendar = '<div class="cal">' + "".join([
     cal_day("Sun", "bud", BUDDY(["Weekend check-in", "See you Monday?"])),
 ]) + '</div>'
 
-CM_COLORS = {"mig": "#c0873a", "age": "#a1493a", "feed": "#3d6f73", "cyc": "#7a4a2c", "out": "#4f5868", "prog": "#c9a24a"}
+CM_COLORS = {"mig": "#de8a16", "age": "#cc3f26", "feed": "#14868c", "cyc": "#8a4a1e", "out": "#3f5684", "prog": "#e8a90c"}
 CM_LEGEND = [("mig", "Migration causes"), ("age", "Ageism causes"), ("feed", "Feeds isolation &amp; loneliness"),
              ("cyc", "The vicious cycle"), ("out", "Leads to"), ("prog", "Program breaks the cycle")]
 
@@ -703,23 +703,42 @@ CM_JS = """<script>(function(){
     var s=R.sil, w=R.wd, cx=s.cx, cy=(s.cy+w.cy)/2, ry=(w.cy-s.cy)/2;
     var rx=Math.min((R.peer.x-(R.ai.x+R.ai.w))/2-46, ry*2.1);
     function P(t){t=t*Math.PI/180; return [cx+rx*Math.cos(t), cy+ry*Math.sin(t)];}
-    var gaps=[218,142,0], G=8;
+    var gaps=[218,142,0], G=16;
+    function Q(t){ var p=P(t), off=0;
+      gaps.forEach(function(g){ var d=((t-g+540)%360)-180, ad=Math.abs(d); if(ad>=G&&ad<G+12){ var f=1-(ad-G)/12; off+=(d<0?16:-12)*f*f; } });
+      var dx=p[0]-cx, dy=p[1]-cy, L=Math.hypot(dx,dy); return [p[0]+dx/L*off, p[1]+dy/L*off]; }
     function inGap(t){t=((t%360)+360)%360; return gaps.some(function(g){var d=Math.abs(((t-g+540)%360)-180); return d<G;});}
     // ivy ring with breaks
     var segs=[], cur=null;
-    for(var t=-90;t<=270;t+=1.5){ if(inGap(t)){cur=null;continue;} var p=P(t), q=[p[0]+2.4*Math.sin(t/7), p[1]+2.4*Math.cos(t/9)];
+    for(var t=-90;t<=270;t+=1.5){ if(inGap(t)){cur=null;continue;} var p=Q(t), q=[p[0]+2.4*Math.sin(t/7), p[1]+2.4*Math.cos(t/9)];
       if(!cur){cur={a:[],b:[]}; segs.push(cur);} cur.a.push(p); cur.b.push(q); }
     function pd(a){return 'M'+a.map(function(p){return p[0].toFixed(1)+' '+p[1].toFixed(1);}).join(' L');}
     var g='';
     segs.forEach(function(sg){ g+='<path d="'+pd(sg.a)+'" stroke="#5d4a2c" stroke-width="4" fill="none" stroke-linecap="round"/><path d="'+pd(sg.b)+'" stroke="#6f6a3a" stroke-width="2.2" fill="none" stroke-linecap="round"/>'; });
     var k=0;
-    for(var t=-84;t<270;t+=8.5){ if(inGap(t)||inGap(t-4)||inGap(t+4)) continue; var p=P(t), tr=Math.atan2(ry*Math.cos(t*Math.PI/180), -rx*Math.sin(t*Math.PI/180))*180/Math.PI, side=k%2?1:-1;
+    for(var t=-84;t<270;t+=8.5){ if(inGap(t)||inGap(t-12)||inGap(t+12)) continue; var p=P(t), tr=Math.atan2(ry*Math.cos(t*Math.PI/180), -rx*Math.sin(t*Math.PI/180))*180/Math.PI, side=k%2?1:-1;
       g+='<use href="#ev'+(k%6)+'" transform="translate('+p[0].toFixed(1)+' '+p[1].toFixed(1)+') rotate('+(tr-90+side*60+(side<0?180:0)).toFixed(0)+') scale('+(.5+(k%3)*.07).toFixed(2)+')"/>'; k++; }
     // cycle direction arrowheads (increasing t = isolation -> withdrawal on the right, withdrawal -> isolation on the left)
     [-42,42,180].forEach(function(t){ var p=P(t), a=Math.atan2(ry*Math.cos(t*Math.PI/180), -rx*Math.sin(t*Math.PI/180))*180/Math.PI;
       g+='<path d="M-13 -10 L8 0 L-13 10 Z" stroke="#fffaf0" stroke-width="1.5" fill="'+C.cyc+'" transform="translate('+p[0].toFixed(1)+' '+p[1].toFixed(1)+') rotate('+a.toFixed(0)+')"/>'; });
     // break markers
-    gaps.forEach(function(t){ var p=P(t); g+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="8" fill="#fffaf0" stroke="'+C.prog+'" stroke-width="2.5"/>'; });
+    gaps.forEach(function(t,gi){
+      [-1,1].forEach(function(sd){
+        var te=t+sd*G, p=Q(te), p2=Q(te+sd*2), tr=Math.atan2(p[1]-p2[1], p[0]-p2[0]), dir=1;
+        var ux=Math.cos(tr)*dir, uy=Math.sin(tr)*dir, nx=-uy, ny=ux;
+        // splintered, torn end: jagged shards poking into the gap
+        var sh=[[22,-6],[10,-1],[27,2.5],[13,5],[19,8],[5,-8]], pts=[[p[0]+nx*-6,p[1]+ny*-6]];
+        sh.forEach(function(q){ pts.push([p[0]+ux*q[0]+nx*q[1], p[1]+uy*q[0]+ny*q[1]]); });
+        pts.push([p[0]+nx*6.5,p[1]+ny*6.5]);
+        g+='<path d="M'+pts.map(function(q){return q[0].toFixed(1)+' '+q[1].toFixed(1);}).join(' L')+' Z" fill="#6b4524"/>';
+        g+='<path d="M'+(p[0]+nx*-2).toFixed(1)+' '+(p[1]+ny*-2).toFixed(1)+' L'+(p[0]+ux*18+nx*-1).toFixed(1)+' '+(p[1]+uy*18+ny*-1).toFixed(1)+'" stroke="#e8cfa2" stroke-width="1.8"/>';
+      });
+      var c=P(t), burst='';
+      for(var i=0;i<8;i++){ var a=i*45+(gi*20), r1=11, r2=(i%2?22:30); burst+='<path d="M'+(c[0]+r1*Math.cos(a*Math.PI/180)).toFixed(1)+' '+(c[1]+r1*Math.sin(a*Math.PI/180)).toFixed(1)+' L'+(c[0]+r2*Math.cos(a*Math.PI/180)).toFixed(1)+' '+(c[1]+r2*Math.sin(a*Math.PI/180)).toFixed(1)+'" stroke="'+C.prog+'" stroke-width="3.2" stroke-linecap="round"/>'; }
+      g+='<g class="cm-burst" style="transform-origin:'+c[0].toFixed(1)+'px '+c[1].toFixed(1)+'px">'+burst+'</g>';
+      // a torn leaf falling away from the break
+      g+='<use class="cm-fall" href="#ev'+(gi+2)+'" transform="translate('+(c[0]+(t==0?14:-14)).toFixed(1)+' '+(c[1]+30).toFixed(1)+') rotate('+(t==0?150:-150)+') scale(.42)" opacity=".75"/>';
+    });
     svg.querySelector('.cm-ring').innerHTML=g;
     var lab=m.querySelector('.cm-cyc'); lab.style.left=cx+'px'; lab.style.top=cy+'px';
     // links
@@ -731,7 +750,7 @@ CM_JS = """<script>(function(){
     ['lang','bel','per','par'].forEach(function(id){ down(R[id],R.sil,'feed',.28); });
     down(R.wd,R.hl,'out',0);
     link('M'+(R.hl.x+R.hl.w+4)+' '+R.hl.cy+' L'+(R.co.x-10)+' '+R.co.cy,'out');
-    function toGap(n,t,fromRight){ var p=P(t), sx=fromRight? n.x-4 : n.x+n.w+4, sy=n.cy, dx=p[0]-sx, dy=p[1]-sy, d=Math.hypot(dx,dy), ex=p[0]-dx/d*12, ey=p[1]-dy/d*12;
+    function toGap(n,t,fromRight){ var p=P(t), sx=fromRight? n.x-4 : n.x+n.w+4, sy=n.cy, dx=p[0]-sx, dy=p[1]-sy, d=Math.hypot(dx,dy), ex=p[0]-dx/d*4, ey=p[1]-dy/d*4;
       link('M'+sx+' '+sy+' Q'+((sx+ex)/2)+' '+(sy+(ey-sy)*.15)+' '+ex+' '+ey,'prog'); }
     toGap(R.ai,218,false); toGap(R.bud,142,false); toGap(R.peer,0,true);
     svg.querySelector('.cm-links').innerHTML=L;
