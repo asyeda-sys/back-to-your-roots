@@ -73,6 +73,7 @@ def page(fname, title, desc, body, theme="", eyebrow=None, lede=None, tldr=None,
   <p class="lede">{lede}</p>
   {nutshell(tldr) if tldr else ""}
 </div></header>'''
+    body = body.replace('\n<section class="band', '\n' + vine_divider() + '\n<section class="band')
     full_title = "Back to Your Roots" if home else f"{title} · Back to Your Roots"
     html = f'''<!DOCTYPE html>
 <html lang="en">
@@ -82,9 +83,12 @@ def page(fname, title, desc, body, theme="", eyebrow=None, lede=None, tldr=None,
 <title>{full_title}</title>
 <meta name="description" content="{desc}">
 <script>document.documentElement.classList.add('js')</script>
-<link rel="stylesheet" href="styles.css?v=8">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body class="{theme}">
+{GLOBAL_DEFS}
 <a class="skip" href="#main">Skip to content</a>
 <div class="site-header">
   <div class="wrap">
@@ -100,6 +104,7 @@ def page(fname, title, desc, body, theme="", eyebrow=None, lede=None, tldr=None,
 {body}
 {pager}
 </main>
+{vine_divider()}
 <footer class="site-footer"><div class="wrap">
   <strong>Back to Your Roots</strong> · a peer-led program to reduce loneliness among older immigrant adults in Australia.
   <ul>{"".join(f'<li><a href="{h}">{t}</a></li>' for h, t, _ in NAV)}</ul>
@@ -199,9 +204,9 @@ def roots_svg():
     soil = '<path class="soil" d="M120 8 Q500 -8 880 8 L880 14 Q500 28 120 14Z"/>'
     stem_g, foliage, vdefs = ground_vine_svg()
     defs += vdefs
-    title = ('<text class="t-pre" x="500" y="-222" text-anchor="middle" textLength="455" lengthAdjust="spacingAndGlyphs">Back to Your</text>'
-             '<text class="t-word" x="500" y="-22" text-anchor="middle" textLength="470" lengthAdjust="spacingAndGlyphs">Roots</text>')
-    return (f'<svg class="hero-svg roots-svg" viewBox="0 -300 1000 650" role="img" aria-label="Back to Your Roots: a ground-level ivy vine runs beneath the title; below, roots grow down to the flags of '
+    title = ('<text class="t-pre" x="500" y="-178" text-anchor="middle">Back to Your</text>'
+             '<text class="t-word" x="500" y="-30" text-anchor="middle">Roots</text>')
+    return (f'<svg class="hero-svg roots-svg" viewBox="0 -240 1000 590" role="img" aria-label="Back to Your Roots: a ground-level ivy vine runs beneath the title; below, roots grow down to the flags of '
             + ", ".join(f[1] for f in FLAGS) + f'"><defs>{"".join(defs)}</defs>'
             + f'<g fill="url(#rootg)" clip-path="url(#grow)">{"".join(segs)}{"".join(fine)}</g>{stem_g}{foliage}{title}{"".join(flags)}</svg>')
 
@@ -279,17 +284,55 @@ def strip(pts, w_of, i0, i1):
     d = "M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in L + Rt[::-1]) + "Z"
     return f'<path d="{d}"/>'
 
-IVY = ("M0 -1 C-5 3 -15 3 -18 -6 C-21 -14 -15 -20 -10 -21 C-12 -28 -6 -34 0 -38 "
-       "C6 -34 12 -28 10 -21 C15 -20 21 -14 18 -6 C15 3 5 3 0 -1Z")
-VEINS = "M0 -1 L0 -33 M0 -10 L-12 -9 M0 -10 L12 -9 M0 -19 L-8 -24 M0 -19 L8 -24"
+IVY = ("M0 0 C-6 2 -14 1 -20 -6 C-16 -9 -13 -11 -12 -13 C-15 -17 -17 -21 -17 -25 "
+       "C-12 -24 -9 -24 -7 -25 C-6 -31 -3 -36 0 -41 C3 -36 6 -31 7 -25 "
+       "C9 -24 12 -24 17 -25 C17 -21 15 -17 12 -13 C13 -11 16 -9 20 -6 C14 1 6 2 0 0Z")
+VEINS = "M0 -1 Q-.5 -20 0 -37 M0 -2 Q-9 -3 -16 -7 M0 -2 Q9 -3 16 -7 M0 -4 Q-8 -12 -14 -22 M0 -4 Q8 -12 14 -22"
 
-def ivy(x, y, ang, s, k, delay):
-    g = "ivyA" if k % 3 else "ivyB"
-    return (f'<g transform="translate({x:.1f} {y:.1f}) rotate({ang:.0f}) scale({s:.2f})">'
-            f'<g class="leaf" style="--d:{delay:.2f}s;--fd:{2.8 + (k % 5) * .45:.1f}s">'
-            f'<path d="M0 6 L0 -1" stroke="#5f6f3c" stroke-width="1.6"/>'
-            f'<path d="{IVY}" fill="url(#{g})" stroke="#4c6236" stroke-width=".8"/>'
-            f'<path d="{VEINS}" stroke="#e9efd9" stroke-width=".9" fill="none" opacity=".55"/></g></g>')
+GLOBAL_DEFS = ('<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'
+  '<linearGradient id="ivyA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#86a564"/><stop offset=".5" stop-color="#4c6b36"/><stop offset="1" stop-color="#2f4a24"/></linearGradient>'
+  '<linearGradient id="ivyB" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9cb878"/><stop offset=".55" stop-color="#5e7d42"/><stop offset="1" stop-color="#3a5a2c"/></linearGradient>'
+  '<linearGradient id="ivyC" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2b4420"/><stop offset=".5" stop-color="#456437"/><stop offset="1" stop-color="#7a9858"/></linearGradient>'
+  '<radialGradient id="sheen" cx=".35" cy=".3" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'
+  '<linearGradient id="stemc" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5b4a2e"/><stop offset=".5" stop-color="#55623a"/><stop offset="1" stop-color="#5b4a2e"/></linearGradient>'
+  '</defs></svg>')
+
+def ivy(x, y, ang, s, k, delay, cls="leaf"):
+    g = ("ivyA", "ivyB", "ivyC")[k % 3]
+    flip = -1 if (k // 2) % 2 else 1
+    sy = .88 + ((k * 7) % 5) * .05
+    anim = f' style="--d:{delay:.2f}s;--fd:{2.8 + (k % 5) * .45:.1f}s"' if cls == "leaf" else f' style="--fd:{3 + (k % 5) * .5:.1f}s"'
+    return (f'<g transform="translate({x:.1f} {y:.1f}) rotate({ang:.0f}) scale({s * flip:.2f} {s * sy:.2f})">'
+            f'<g class="{cls}"{anim}>'
+            f'<path d="M0 7 Q.5 3 0 0" stroke="#4f5b30" stroke-width="1.6" fill="none"/>'
+            f'<path d="{IVY}" fill="url(#{g})" stroke="#2d4321" stroke-width=".7" stroke-linejoin="round"/>'
+            f'<path d="{IVY}" fill="url(#sheen)"/>'
+            f'<path d="{VEINS}" stroke="#e6edd2" stroke-width=".75" fill="none" opacity=".5" stroke-linecap="round"/></g></g>')
+
+_DIV = None
+def vine_divider():
+    """A small static ivy garland used as a section divider."""
+    global _DIV
+    if _DIV: return _DIV
+    parts, leaves, k = [], [], 0
+    for phase, w0 in ((0, 4.2), (1, 3)):
+        K = [(x, 22 + ((6 if (j + phase) % 2 else -5) if 0 < j < 10 else 0)) for j, x in enumerate(range(20, 621, 60))]
+        bz = catmull(K); n = 18
+        pts = path_samples(bz, n); N = len(pts) - 1
+        mid = N / 2
+        parts.append(strip(pts, lambda i, N=N, w0=w0: max(1.1, w0 - (w0 - 1.1) * abs(i - N / 2) / (N / 2)), 0, N))
+        if phase == 0:
+            for j in range(1, len(bz)):
+                for frac, up in ((.25, j % 2 == 0), (.7, j % 2 == 1)):
+                    i = int((j - 1 + frac) * n) + n // 2
+                    i = min(N, i)
+                    x, y, _, _ = pts[i]
+                    side = -1 if x < 320 else 1
+                    rot = (side * (25 + (j * 11) % 20)) if up else (180 - side * (35 + (j * 13) % 25))
+                    leaves.append(ivy(x, y, rot, (.42 if up else .55) + (j % 3) * .04, k, 0, cls="leaf-s")); k += 1
+    _DIV = (f'<div class="vine-div" aria-hidden="true"><svg viewBox="0 -10 640 64">'
+            f'<g fill="url(#stemc)">{"".join(parts)}</g>{"".join(leaves)}</svg></div>')
+    return _DIV
 
 def tendril(x, y, ang, s, delay, turns=2.2):
     pts = []
@@ -342,8 +385,6 @@ def ground_vine_svg():
                       f'<animate attributeName="stroke-dashoffset" values="1;1;0" keyTimes="0;{t0/t1:.3f};1" dur="{t1}s" fill="freeze"/></path>' for d in masks)
             + '</mask>')
     defs = ['<linearGradient id="vinec" x1="0" y1="-10" x2="0" y2="20" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6a7744"/><stop offset="1" stop-color="#4f5a33"/></linearGradient>',
-            '<linearGradient id="ivyA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9ab676"/><stop offset=".55" stop-color="#6f8f4e"/><stop offset="1" stop-color="#4f6d3a"/></linearGradient>',
-            '<linearGradient id="ivyB" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9c088"/><stop offset=".6" stop-color="#7d9a5a"/><stop offset="1" stop-color="#5b7744"/></linearGradient>',
             grow]
     stem_g = f'<g fill="url(#vinec)" mask="url(#gvgrow)">{"".join(stems)}</g>'
     foliage = f'<g class="foliage">{"".join(tend)}{"".join(leaves)}</g>'
@@ -381,8 +422,6 @@ def vine_svg():
             tendril(pts[9 * n][0], pts[9 * n][1], -20, .8, when(9 * n))]
     cl = centerline(bz)
     defs = ['<linearGradient id="vinec" x1="0" y1="20" x2="0" y2="-300" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5a4a2c"/><stop offset="1" stop-color="#5f7140"/></linearGradient>',
-            '<linearGradient id="ivyA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9ab676"/><stop offset=".55" stop-color="#6f8f4e"/><stop offset="1" stop-color="#4f6d3a"/></linearGradient>',
-            '<linearGradient id="ivyB" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9c088"/><stop offset=".6" stop-color="#7d9a5a"/><stop offset="1" stop-color="#5b7744"/></linearGradient>',
             '<mask id="vinegrow" maskUnits="userSpaceOnUse" x="0" y="-360" width="1000" height="400">'
             f'<path d="{cl}" stroke="#fff" stroke-width="40" fill="none" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0">'
             f'<animate attributeName="stroke-dashoffset" values="1;1;0" keyTimes="0;{t0/t1:.3f};1" dur="{t1}s" fill="freeze"/></path></mask>']
@@ -455,7 +494,7 @@ body=f'''
   <div class="origin-card reveal">
     <figure class="quote-panel">
       <svg class="khatam" aria-hidden="true"><defs><pattern id="khatam" width="64" height="64" patternUnits="userSpaceOnUse">
-        <g fill="none" stroke="#f3d9b5" stroke-width="1.3">
+        <g fill="none" stroke="#c9bb8c" stroke-width="1.2">
           <rect x="16" y="16" width="32" height="32"/><rect x="16" y="16" width="32" height="32" transform="rotate(45 32 32)"/>
           <path d="M32 9.4V0M54.6 32H64M32 54.6V64M9.4 32H0"/>
           <rect x="-8" y="-8" width="16" height="16" transform="rotate(45 0 0)"/><rect x="56" y="-8" width="16" height="16" transform="rotate(45 64 0)"/>
@@ -484,7 +523,7 @@ body=f'''
     <div class="origin-text">
       <p class="lead">It began in a grocery store in Australia, during Eid.</p>
       <p>An elderly Syrian couple had lived in Australia for 13 years and still had no one to celebrate with. Their story is common. Growing older <i>and</i> being a minority leaves many migrants isolated, which is linked to stroke, heart disease, cognitive decline and depression.</p>
-      <svg class="ornament" viewBox="0 0 220 24" aria-hidden="true"><g fill="none" stroke="var(--fri)" stroke-width="1.5"><path d="M0 12H84M136 12H220"/><rect x="100" y="2" width="20" height="20" transform="rotate(45 110 12)"/><rect x="100" y="2" width="20" height="20"/><circle cx="110" cy="12" r="3" fill="var(--fri)"/><circle cx="92" cy="12" r="2"/><circle cx="128" cy="12" r="2"/></g></svg>
+      <svg class="ornament" viewBox="0 0 220 24" aria-hidden="true"><g fill="none" stroke="var(--bud)" stroke-width="1.5"><path d="M0 12H84M136 12H220"/><rect x="100" y="2" width="20" height="20" transform="rotate(45 110 12)"/><rect x="100" y="2" width="20" height="20"/><circle cx="110" cy="12" r="3" fill="var(--bud)"/><circle cx="92" cy="12" r="2"/><circle cx="128" cy="12" r="2"/></g></svg>
       <p class="close">Back to Your Roots was created so that no one has to celebrate alone.</p>
     </div>
   </div>
