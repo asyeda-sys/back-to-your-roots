@@ -85,7 +85,7 @@ def page(fname, title, desc, body, theme="", eyebrow=None, lede=None, tldr=None,
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=37">
+<link rel="stylesheet" href="styles.css?v=38">
 </head>
 <body class="{theme}">
 {GLOBAL_DEFS}{EDGE_DEFS}
@@ -730,7 +730,7 @@ def ivy_ring():
     return f'<svg><defs>{syms}</defs><g class="rstems"></g><g class="rleaves"></g></svg>'
 
 RING_JS = """<script>(function(){
-  var cyc=document.querySelector('.cycle'); if(!cyc) return;
+  var cyc=document.querySelector('.hub'); if(!cyc) return;
   var svg=cyc.querySelector('.ring svg'), st=svg.querySelector('.rstems'), lv=svg.querySelector('.rleaves'), NS='http://www.w3.org/2000/svg';
   function mid(el,b){var r=el.getBoundingClientRect();return [r.left-b.left+r.width/2, r.top-b.top+r.height/2];}
   function draw(){
@@ -764,7 +764,7 @@ HUB_JS = """<script>(function(){
     h.querySelectorAll('.cond').forEach(function(n,i){
       var b=box(n), nx=b.x+b.w/2, ny=b.y+b.h/2, dx=cx-nx, dy=cy-ny, L=Math.hypot(dx,dy), ux=dx/L, uy=dy/L;
       var t=Math.min(Math.abs((b.w/2+8)/(ux||1e-6)), Math.abs((b.h/2+8)/(uy||1e-6)));
-      var sx=nx+ux*t, sy=ny+uy*t, ex=cx-ux*cr, ey=cy-uy*cr;
+      var te=Math.min(Math.abs((c.w/2+12)/(ux||1e-6)), Math.abs((c.h/2+12)/(uy||1e-6))); var sx=nx+ux*t, sy=ny+uy*t, ex=cx-ux*te, ey=cy-uy*te;
       var mx=(sx+ex)/2 - uy*14*(i%2?1:-1), my=(sy+ey)/2 + ux*14*(i%2?1:-1);
       out+='<path class="hub-line" d="M'+sx.toFixed(1)+' '+sy.toFixed(1)+' Q'+mx.toFixed(1)+' '+my.toFixed(1)+' '+ex.toFixed(1)+' '+ey.toFixed(1)+'" marker-end="url(#hubhead)"/>';
     });
@@ -779,9 +779,9 @@ def hub():
     cards = "".join(f'''<div class="cond c{i+1} reveal"><span class="num">{i+1}</span>{ico(ic, "ico ico-l")}<h3>{h}</h3><p>{t}</p></div>''' for i, (ic, h, t) in enumerate(CONDS))
     arrows = ('<svg class="hub-arrows" aria-hidden="true"><defs><marker id="hubhead" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
               '<path d="M0 0 L10 5 L0 10 z" fill="#7a4a2c"/></marker></defs><g class="lines"></g></svg>')
-    core = (f'<div class="core reveal"><div class="core-in">{ico("heart", "ico")}<b>Social isolation<br>&amp; loneliness</b>'
-            '<span>where all four lead</span></div></div>')
-    return f'<div class="hub">{arrows}{cards}{core}</div>' + HUB_JS
+    core = '<div class="core reveal"><div class="core-in"><b>Social isolation<br>&amp; loneliness</b></div></div>'
+    ring = '<div class="ring" aria-hidden="true">' + ivy_ring() + '</div>'
+    return f'<div class="hub">{ring}{arrows}{cards}{core}</div>' + HUB_JS + RING_JS
 
 TOC = f'''<div class="toc reveal">
   <div><div class="lbl">IF WE BUILD…</div><div class="ifs">

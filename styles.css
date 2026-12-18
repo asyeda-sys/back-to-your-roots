@@ -505,3 +505,10 @@ body { background: linear-gradient(180deg, #f8f0dc 0%, #f3ead3 22%, #ece8d2 48%,
 @media (max-width: 460px) { .hub { grid-template-columns: 1fr; } }
 .hub .c1 { grid-area: 1 / 1 / 2 / 4; width: min(330px, 100%); } .hub .c3 { grid-area: 3 / 1 / 4 / 4; width: min(330px, 100%); }
 @media (max-width: 800px) { .hub .c1, .hub .c3 { grid-area: auto; width: auto; } }
+
+/* Hub centre as plain text; ivy ring restored */
+.hub .core { background: none; box-shadow: none; animation: none; color: var(--plum); width: 210px; height: auto; border-radius: 0; }
+.hub .core b { font-size: 1.75rem; color: var(--fri); }
+.hub .ring { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.hub .ring svg { width: 100%; height: 100%; overflow: visible; display: block; }
+@media (max-width: 800px) { .hub .ring { display: none; } }
