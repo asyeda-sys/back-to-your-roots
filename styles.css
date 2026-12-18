@@ -398,5 +398,6 @@ h3 { font-weight: 600; }
 .home-scene .hs-note { font-size: 22px; fill: #5c4a36; opacity: 0; animation: note 3.9s ease-out var(--nd, 0s) infinite; }
 @keyframes note { 0% { opacity: 0; transform: translate(0, 0); } 20% { opacity: .9; } 100% { opacity: 0; transform: translate(18px, -60px); } }
 /* ivy ring around the cycle */
-.cycle .ring { inset: 6% 20%; }
-.cycle .ring svg { animation: spin 90s linear infinite; overflow: visible; }
+.cycle .ring { inset: 0; }
+.cycle .ring svg { animation: none; overflow: visible; }
+.cond { z-index: 1; }

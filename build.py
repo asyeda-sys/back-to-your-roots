@@ -85,7 +85,7 @@ def page(fname, title, desc, body, theme="", eyebrow=None, lede=None, tldr=None,
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=13">
+<link rel="stylesheet" href="styles.css?v=14">
 </head>
 <body class="{theme}">
 {GLOBAL_DEFS}
@@ -633,31 +633,40 @@ CONDS = [
     ("hourglass", "Ageism", "Exclusion from others, and self-doubt from within."),
 ]
 def ivy_ring():
-    C, Rr, n = 500, 440, 240
-    pts = []
-    for i in range(n + 1):
-        t = 2 * math.pi * i / n
-        r = Rr + 7 * math.sin(t * 9)
-        x, y = C + r * math.cos(t), C + r * math.sin(t)
-        dx, dy = -math.sin(t), math.cos(t)
-        pts.append((x, y, dx, dy))
-    stem = strip(pts, lambda i: 7 + 2.5 * math.sin(i / n * 2 * math.pi * 4), 0, n)
-    pts2 = [(C + (Rr + 7 * math.sin(2 * math.pi * i / n * 9 + 2.4)) * math.cos(2 * math.pi * i / n), C + (Rr + 7 * math.sin(2 * math.pi * i / n * 9 + 2.4)) * math.sin(2 * math.pi * i / n), -math.sin(2 * math.pi * i / n), math.cos(2 * math.pi * i / n)) for i in range(n + 1)]
-    stem2 = strip(pts2, lambda i: 4, 0, n)
-    leaves = []
-    for k in range(34):
-        t = 2 * math.pi * (k + .3) / 34
-        out = 1 if k % 2 else -1
-        x, y = C + (Rr + out * 4) * math.cos(t), C + (Rr + out * 4) * math.sin(t)
-        rot = math.degrees(t) + 90 + (90 if out > 0 else -90) * .75 + (0 if out > 0 else 180)
-        leaves.append(ivy(x, y, rot, 1.25 + (k % 3) * .18, k, 0, cls="leaf-s"))
-    return (f'<svg viewBox="0 0 1000 1000"><g fill="url(#stemc)">{stem}{stem2}</g>{"".join(leaves)}</svg>')
+    """Elliptical ivy ring drawn in the browser so it passes through the centre of each node."""
+    syms = "".join(f'<g id="rl{k}">{ivy(0, 0, 0, 1, k, 0, cls="leaf-s")}</g>' for k in range(6))
+    return f'<svg><defs>{syms}</defs><g class="rstems"></g><g class="rleaves"></g></svg>'
+
+RING_JS = """<script>(function(){
+  var cyc=document.querySelector('.cycle'); if(!cyc) return;
+  var svg=cyc.querySelector('.ring svg'), st=svg.querySelector('.rstems'), lv=svg.querySelector('.rleaves'), NS='http://www.w3.org/2000/svg';
+  function mid(el,b){var r=el.getBoundingClientRect();return [r.left-b.left+r.width/2, r.top-b.top+r.height/2];}
+  function draw(){
+    if(getComputedStyle(cyc.querySelector('.ring')).display==='none') return;
+    var b=cyc.getBoundingClientRect(), t=mid(cyc.querySelector('.c1'),b), r=mid(cyc.querySelector('.c2'),b), d=mid(cyc.querySelector('.c3'),b), l=mid(cyc.querySelector('.c4'),b);
+    var cx=(l[0]+r[0])/2, cy=(t[1]+d[1])/2, rx=(r[0]-l[0])/2, ry=(d[1]-t[1])/2;
+    svg.setAttribute('viewBox','0 0 '+b.width+' '+b.height);
+    var p1='',p2='',N=360;
+    for(var i=0;i<=N;i++){var a=2*Math.PI*i/N, w1=1+.018*Math.sin(a*11), w2=1+.018*Math.sin(a*11+2.6);
+      p1+=(i?'L':'M')+(cx+rx*w1*Math.cos(a)).toFixed(1)+' '+(cy+ry*w1*Math.sin(a)).toFixed(1);
+      p2+=(i?'L':'M')+(cx+rx*w2*Math.cos(a)).toFixed(1)+' '+(cy+ry*w2*Math.sin(a)).toFixed(1);}
+    st.innerHTML='<path d="'+p1+'" stroke="#5d4a2c" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="'+p2+'" stroke="#6f6a3a" stroke-width="2.6" fill="none"/>';
+    var h="", K=40;
+    for(var k=0;k<K;k++){var a=2*Math.PI*(k+.35)/K, out=k%2?1:-1, w=1+.018*Math.sin(a*11);
+      var x=cx+rx*w*Math.cos(a), y=cy+ry*w*Math.sin(a);
+      var tang=Math.atan2(ry*Math.cos(a), -rx*Math.sin(a))*180/Math.PI;
+      var rot=tang+(out>0?-55:-125)+180*(out<0?0:0) + (out>0?0:180), s=.62+(k%3)*.1;
+      h+='<use href="#rl'+(k%6)+'" transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+') rotate('+rot.toFixed(0)+') scale('+s.toFixed(2)+')"/>';}
+    lv.innerHTML=h;
+  }
+  draw(); addEventListener('resize',draw); if(document.fonts) document.fonts.ready.then(draw);
+})();</script>"""
 
 def cycle():
     cards = "".join(f'''<div class="cond c{i+1} reveal"><span class="num">{i+1}</span>{ico(ic, "ico ico-l")}<h3>{h}</h3><p>{t}</p></div>''' for i, (ic, h, t) in enumerate(CONDS))
     ring = '<div class="ring" aria-hidden="true">' + ivy_ring() + '</div>'
     center = f'<div class="center">{ico("cycle")}<div class="big">The vicious cycle</div><div class="small muted">each one feeds the next</div></div>'
-    return f'<div class="cycle">{ring}{cards}{center}</div>'
+    return f'<div class="cycle">{ring}{cards}{center}</div>' + RING_JS
 
 TOC = f'''<div class="toc reveal">
   <div><div class="lbl">IF WE BUILD…</div><div class="ifs">
