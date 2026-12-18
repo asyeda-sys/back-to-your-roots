@@ -401,3 +401,4 @@ h3 { font-weight: 600; }
 .cycle .ring { inset: 0; }
 .cycle .ring svg { animation: none; overflow: visible; }
 .cond { z-index: 1; }
+.home-hero .tagline { max-width: min(860px, 92vw); text-align: center; }
