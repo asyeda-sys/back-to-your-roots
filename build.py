@@ -1,3 +1,4 @@
+import json
 import sys, os, math
 
 OUT = sys.argv[1]
@@ -85,7 +86,7 @@ def page(fname, title, desc, body, theme="", eyebrow=None, lede=None, tldr=None,
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=38">
+<link rel="stylesheet" href="styles.css?v=39">
 </head>
 <body class="{theme}">
 {GLOBAL_DEFS}{EDGE_DEFS}
@@ -657,6 +658,88 @@ calendar = '<div class="cal">' + "".join([
     cal_day("Sun", "bud", BUDDY(["Weekend check-in", "See you Monday?"])),
 ]) + '</div>'
 
+CM_COLORS = {"mig": "#c0873a", "age": "#a1493a", "feed": "#3d6f73", "cyc": "#7a4a2c", "out": "#4f5868", "prog": "#c9a24a"}
+CM_LEGEND = [("mig", "Migration causes"), ("age", "Ageism causes"), ("feed", "Feeds isolation &amp; loneliness"),
+             ("cyc", "The vicious cycle"), ("out", "Leads to"), ("prog", "Program breaks the cycle")]
+
+def cmap():
+    def node(id_, title, tag="", cls="", icon=""):
+        ic = ico(icon, "ico") if icon else ""
+        sp = f"<span>{tag}</span>" if tag else ""
+        return f'<div class="cm-node {cls}" data-id="{id_}" style="grid-area:{id_}">{ic}<b>{title}</b>{sp}</div>'
+    markers = "".join(
+        f'<marker id="cm-h-{k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="{7 if k != "prog" else 6}" markerHeight="{7 if k != "prog" else 6}" orient="auto-start-reverse">'
+        f'<path d="M0 0 L10 5 L0 10 z" fill="{c}"/></marker>' for k, c in CM_COLORS.items())
+    nodes = "".join([
+        node("mig", "Migration", "acculturation stress, racism, low trust", "ext mig"),
+        node("age", "Ageism", "stereotypes, age-biased care", "ext age"),
+        node("lang", "Language &amp; digital gaps", "limited English, online access"),
+        node("bel", "Low sense of belonging", "homesickness, dislocation"),
+        node("per", "Perceived barriers", "stigma, internalised ageism"),
+        node("par", "Low social participation", "fewer outings, groups and visits"),
+        node("sil", "Social isolation &amp; loneliness", "", "core"),
+        node("wd", "Withdrawal", "", "core"),
+        node("ai", "AI English practice + tech class", "speaking practice, using the web", "prog", "mic"),
+        node("bud", "Senior buddy calls", "contact between sessions", "prog", "phone"),
+        node("peer", "Peer-led cultural sessions", "same-culture groups, bilingual leaders, familiar food &amp; music", "prog", "home"),
+        node("hl", "Poorer health", "stroke, CVD, cognitive decline"),
+        node("co", "More healthcare use &amp; cost", "hospital and care-home admissions"),
+    ])
+    legend = "".join(f'<span class="cm-key"><i style="background:{CM_COLORS[k]}"></i>{t}</span>' for k, t in CM_LEGEND)
+    return (f'<div class="cm-legend">{legend}</div>'
+            '<p class="cm-hint">Scroll sideways to see the whole map →</p>'
+            '<div class="cmap-scroll"><div class="cmap reveal" role="img" aria-label="Causal map. Migration causes language and digital gaps and a low sense of belonging; '
+            'ageism causes perceived barriers and low social participation. All four feed social isolation and loneliness, which drives withdrawal, which deepens isolation: a vicious cycle. '
+            'The cycle leads to poorer health and more healthcare use and cost. AI English practice and tech class, peer-led cultural sessions and senior buddy calls each break the cycle.">'
+            f'<svg class="cm-svg" aria-hidden="true"><defs>{markers}</defs><g class="cm-ring"></g><g class="cm-links"></g></svg>'
+            f'{nodes}<div class="cm-cyc"><span>↻</span>the vicious cycle</div></div></div>' + CM_JS)
+
+CM_JS = """<script>(function(){
+  var C=""" + json.dumps(CM_COLORS) + """;
+  function draw(m){
+    var svg=m.querySelector('.cm-svg'), W=m.offsetWidth, H=m.offsetHeight; if(!W) return;
+    svg.setAttribute('viewBox','0 0 '+W+' '+H);
+    var R={}; m.querySelectorAll('.cm-node').forEach(function(n){var r={x:n.offsetLeft,y:n.offsetTop,w:n.offsetWidth,h:n.offsetHeight}; r.cx=r.x+r.w/2; r.cy=r.y+r.h/2; R[n.dataset.id]=r;});
+    var s=R.sil, w=R.wd, cx=s.cx, cy=(s.cy+w.cy)/2, ry=(w.cy-s.cy)/2;
+    var rx=Math.min((R.peer.x-(R.ai.x+R.ai.w))/2-46, ry*2.1);
+    function P(t){t=t*Math.PI/180; return [cx+rx*Math.cos(t), cy+ry*Math.sin(t)];}
+    var gaps=[218,142,0], G=8;
+    function inGap(t){t=((t%360)+360)%360; return gaps.some(function(g){var d=Math.abs(((t-g+540)%360)-180); return d<G;});}
+    // ivy ring with breaks
+    var segs=[], cur=null;
+    for(var t=-90;t<=270;t+=1.5){ if(inGap(t)){cur=null;continue;} var p=P(t), q=[p[0]+2.4*Math.sin(t/7), p[1]+2.4*Math.cos(t/9)];
+      if(!cur){cur={a:[],b:[]}; segs.push(cur);} cur.a.push(p); cur.b.push(q); }
+    function pd(a){return 'M'+a.map(function(p){return p[0].toFixed(1)+' '+p[1].toFixed(1);}).join(' L');}
+    var g='';
+    segs.forEach(function(sg){ g+='<path d="'+pd(sg.a)+'" stroke="#5d4a2c" stroke-width="4" fill="none" stroke-linecap="round"/><path d="'+pd(sg.b)+'" stroke="#6f6a3a" stroke-width="2.2" fill="none" stroke-linecap="round"/>'; });
+    var k=0;
+    for(var t=-84;t<270;t+=8.5){ if(inGap(t)||inGap(t-4)||inGap(t+4)) continue; var p=P(t), tr=Math.atan2(ry*Math.cos(t*Math.PI/180), -rx*Math.sin(t*Math.PI/180))*180/Math.PI, side=k%2?1:-1;
+      g+='<use href="#ev'+(k%6)+'" transform="translate('+p[0].toFixed(1)+' '+p[1].toFixed(1)+') rotate('+(tr-90+side*60+(side<0?180:0)).toFixed(0)+') scale('+(.5+(k%3)*.07).toFixed(2)+')"/>'; k++; }
+    // cycle direction arrowheads (increasing t = isolation -> withdrawal on the right, withdrawal -> isolation on the left)
+    [-42,42,180].forEach(function(t){ var p=P(t), a=Math.atan2(ry*Math.cos(t*Math.PI/180), -rx*Math.sin(t*Math.PI/180))*180/Math.PI;
+      g+='<path d="M-13 -10 L8 0 L-13 10 Z" stroke="#fffaf0" stroke-width="1.5" fill="'+C.cyc+'" transform="translate('+p[0].toFixed(1)+' '+p[1].toFixed(1)+') rotate('+a.toFixed(0)+')"/>'; });
+    // break markers
+    gaps.forEach(function(t){ var p=P(t); g+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="8" fill="#fffaf0" stroke="'+C.prog+'" stroke-width="2.5"/>'; });
+    svg.querySelector('.cm-ring').innerHTML=g;
+    var lab=m.querySelector('.cm-cyc'); lab.style.left=cx+'px'; lab.style.top=cy+'px';
+    // links
+    var L='';
+    function link(d,key,dash){ L+='<path d="'+d+'" fill="none" stroke="'+C[key]+'" stroke-width="'+(key=='prog'?3.4:2.6)+'"'+(dash?' stroke-dasharray="7 6"':'')+' stroke-linecap="round" marker-end="url(#cm-h-'+key+')"/>'; }
+    function down(a,b,key,spread){ var sx=a.cx+(b.cx-a.cx)*.12, sy=a.y+a.h+4, ex=b.cx+Math.max(-b.w/2+26,Math.min(b.w/2-26,(a.cx-b.cx)*(spread||.3))), ey=b.y-9;
+      var my=(ey-sy)*.55; link('M'+sx+' '+sy+' C'+sx+' '+(sy+my)+' '+ex+' '+(ey-my)+' '+ex+' '+ey, key); }
+    down(R.mig,R.lang,'mig',0); down(R.mig,R.bel,'mig',0); down(R.age,R.per,'age',0); down(R.age,R.par,'age',0);
+    ['lang','bel','per','par'].forEach(function(id){ down(R[id],R.sil,'feed',.28); });
+    down(R.wd,R.hl,'out',0);
+    link('M'+(R.hl.x+R.hl.w+4)+' '+R.hl.cy+' L'+(R.co.x-10)+' '+R.co.cy,'out');
+    function toGap(n,t,fromRight){ var p=P(t), sx=fromRight? n.x-4 : n.x+n.w+4, sy=n.cy, dx=p[0]-sx, dy=p[1]-sy, d=Math.hypot(dx,dy), ex=p[0]-dx/d*12, ey=p[1]-dy/d*12;
+      link('M'+sx+' '+sy+' Q'+((sx+ex)/2)+' '+(sy+(ey-sy)*.15)+' '+ex+' '+ey,'prog'); }
+    toGap(R.ai,218,false); toGap(R.bud,142,false); toGap(R.peer,0,true);
+    svg.querySelector('.cm-links').innerHTML=L;
+  }
+  function all(){document.querySelectorAll('.cmap').forEach(draw);}
+  all(); addEventListener('resize',all); addEventListener('load',all); if(document.fonts) document.fonts.ready.then(all);
+})();</script>"""
+
 CONDS = [
     ("unlink", "Broken social convoy", "Moving countries breaks lifelong support networks."),
     ("chat", "Language barriers", "Limited English knocks confidence and makes new friends hard to make."),
@@ -849,7 +932,7 @@ body=f'''
 
 <section class="band theme-plum"><div class="wrap">
   <div class="center"><span class="kicker">The problem</span><h2>4 things that keep people isolated</h2>
-  <p class="sub">Each one pushes people toward the same place.</p></div>
+  <p class="sub">Each one makes the other worse.</p></div>
   {hub()}
   <p class="center" style="margin-top:28px"><a href="why.html">See the full causal map →</a></p>
 </div></section>
@@ -900,7 +983,7 @@ theme="theme-plum", eyebrow="The problem",
 lede="Social connection is central to health. For older migrants, four things make it hard to rebuild.",
 tldr=[("users", "Who", "Older migrants face a “double jeopardy”: age and minority status."),
       ("pulse", "Why it matters", "Loneliness is linked to stroke, heart disease, cognitive decline and depression."),
-      ("cycle", "The trap", "Four barriers all lead to isolation and loneliness.")],
+      ("cycle", "The trap", "Four barriers make each other worse and lead to isolation.")],
 body=f'''
 <section><div class="wrap">
   <h2>What isolation costs</h2>
@@ -914,35 +997,15 @@ body=f'''
 
 <section class="band"><div class="wrap">
   <h2>The 4 barriers</h2>
-  <p class="sub">Each one leads to social isolation and loneliness.</p>
+  <p class="sub">Each one makes the other worse.</p>
   {hub()}
   <p class="sub" style="margin-top:28px">The program can’t erase ageism or migration stress, but it <b>lowers several barriers at once</b> and eases isolation before health declines further.</p>
 </div></section>
 
 <section id="theory"><div class="wrap">
   <h2>The causal map</h2>
-  <p class="sub">Green = what the program does. Dashed = forces outside its reach.</p>
-  <div class="map reveal" role="img" aria-label="Causal map from language and digital gaps through low belonging, perceived barriers and isolation to poorer health and higher costs. Program parts reduce each link; migration and ageism feed the chain.">
-    <div class="col-title">Program</div><div class="col-title hide-sm">The chain</div><div class="col-title hide-sm">Outside forces</div>
-    <div class="node prog"><b>AI English practice + tech class</b><span>speaking practice, using the web</span></div>
-    <div class="node"><b>Language &amp; digital gaps</b><span>limited English, online access</span></div>
-    <div class="node ext"><b>Migration</b><span>acculturation stress, racism, low trust</span></div>
-    <div class="node prog"><b>Peer-led cultural sessions</b><span>same-culture groups, bilingual leaders, familiar food &amp; music</span></div>
-    <div class="node"><b>Low sense of belonging</b><span>homesickness, dislocation</span></div>
-    <div class="empty"></div>
-    <div class="empty"></div>
-    <div class="node"><b>Perceived barriers</b><span>stigma, internalised ageism</span></div>
-    <div class="node ext"><b>Ageism</b><span>stereotypes, age-biased care</span></div>
-    <div class="node prog"><b>Senior buddy calls</b><span>contact between sessions</span></div>
-    <div class="node"><b>Withdrawal ↻ Isolation &amp; loneliness</b><span>the vicious cycle</span></div>
-    <div class="empty"></div>
-    <div class="empty"></div>
-    <div class="node"><b>Poorer health</b><span>stroke, CVD, cognitive decline</span></div>
-    <div class="empty"></div>
-    <div class="empty"></div>
-    <div class="node"><b>More healthcare use &amp; cost</b><span>hospital and care-home admissions</span></div>
-    <div class="empty"></div>
-  </div>
+  <p class="sub">Each colour is a different kind of link. Gold arrows show where the program breaks the vicious cycle.</p>
+  {cmap()}
 </div></section>
 
 <section class="band"><div class="wrap">
